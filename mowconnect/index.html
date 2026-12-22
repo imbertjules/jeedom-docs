@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MowConnect</title>
+<link rel="stylesheet" href="../assets/style.css">
+<script>
+(function () {
+  var h = (location.hash || "").replace(/^#\/?/, "");
+  var m = h.match(/^(fr_FR|en_US)(\/changelog)?/);
+  var langue = m ? m[1] : "fr_FR";
+  var fin = (m && m[2]) ? "changelog/" : "";
+  location.replace(langue + "/" + fin);
+})();
+</script>
+</head>
+<body>
+<header class="entete">
+<div class="conteneur entete-interieur">
+<a class="retour" href="../">← Retour à la liste</a>
+<span class="nom">MowConnect</span>
+</div>
+</header>
+<main class="conteneur page-simple">
+<p>Choisissez une langue : <a href="fr_FR/">Français</a> · <a href="en_US/" hreflang="en" lang="en">English</a></p>
+</main>
+<noscript><p>Activez JavaScript ou choisissez une langue ci-dessus.</p></noscript>
+</body>
+</html>

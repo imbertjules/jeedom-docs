@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Changelog — MowConnect</title>
+<link rel="stylesheet" href="../../../assets/style.css">
+</head>
+<body>
+<header class="entete">
+<div class="conteneur entete-interieur">
+<a class="retour" href="../../../">← Back to list</a>
+<div class="identite">
+<img class="icone" src="../../../assets/icones/mowconnect.png" alt="Icône du plugin MowConnect" width="56" height="63">
+<span class="nom">MowConnect</span>
+</div>
+<nav class="actions" aria-label="Documentation">
+<a href="../">Documentation</a>
+<a href="./">Changelog</a>
+<span class="langues"><span class="langue-active" aria-current="true">English</span><span class="sep">·</span><a href="../../fr_FR/changelog/" hreflang="fr" lang="fr">Français</a></span>
+</nav>
+</div>
+</header>
+<div class="conteneur mise-en-page">
+<nav class="sommaire" aria-label="Contents"><p class="sommaire-titre">Contents</p><ul><li><a href="#020-2026-12-22">0.2.0 — 2026-12-22</a></li><li><a href="#010-2026-11-23">0.1.0 — 2026-11-23</a></li></ul></nav>
+<main>
+<h1 id="changelog">Changelog</h1>
+<h2 id="020-2026-12-22">0.2.0 — 2026-12-22</h2>
+<ul>
+<li>Account password encrypted in the Jeedom database; an existing installation
+  is converted on update without loss and without double encryption.</li>
+<li>Token expiry stored: subsequent reads reuse the session. Expired token:
+  renewal with the refresh token, then a full connection if it fails.</li>
+<li>Changing the account, zone or password clears the stored session.</li>
+<li>Equipment logical identifier always set, stable and unique per mower.</li>
+<li>No password or token in logs or error messages.</li>
+</ul>
+<h2 id="010-2026-11-23">0.1.0 — 2026-11-23</h2>
+<p>First release.</p>
+<ul>
+<li>Sign-in to the manufacturer's mobile app account (MOVA or Dreame family,
+  Europe, North America, Asia or China zone).</li>
+<li>Token storage: the password is only needed for the first connection.</li>
+<li>List the mowers on the account and link one to a Jeedom equipment.</li>
+<li>Information commands: state, activity, battery, charging state, firmware,
+  last sync.</li>
+<li>Action commands: start, stop, pause, return to dock, refresh.</li>
+<li>Automatic refresh every five minutes.</li>
+<li>French and English documentation.</li>
+</ul>
+</main>
+</div>
+<footer class="pied">
+<div class="conteneur">
+<p class="independance">Plugins indépendants des fabricants et de Jeedom.</p>
+<p><a href="https://community.jeedom.com/" rel="noopener">Forum Jeedom</a></p>
+</div>
+</footer>
+</body>
+</html>
