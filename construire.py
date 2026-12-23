@@ -302,26 +302,35 @@ main blockquote {
   color: var(--texte-doux);
 }
 main blockquote p { margin: 0.35rem 0; }
-main table {
-  display: block;
-  width: max-content;
+main .table-defile {
   max-width: 100%;
   overflow-x: auto;
   -webkit-overflow-scrolling: touch;
   overscroll-behavior-x: contain;
-  border-collapse: collapse;
   margin: 1.1rem 0;
-  font-size: 0.95rem;
+}
+main table {
+  display: table;
+  width: 100%;
+  max-width: 100%;
+  border-collapse: collapse;
+  margin: 0;
+  font-size: 0.9rem;
 }
 main th, main td {
   border: 1px solid var(--bordure);
-  padding: 0.45rem 0.6rem;
+  padding: 0.45rem;
   text-align: left;
   vertical-align: top;
   overflow-wrap: normal;
   word-break: normal;
 }
 main th code, main td code { overflow-wrap: anywhere; }
+@media (max-width: 640px) {
+  .conteneur { padding-left: 0.5rem; padding-right: 0.5rem; }
+  main table { font-size: 0.75rem; }
+  main th, main td { padding: 0.2rem; }
+}
 main th { background: var(--code-fond); }
 main img {
   display: block;
@@ -474,7 +483,8 @@ def rendre_markdown(source: str):
     corps = md.convert(source)
     corps = re.sub(r'href="([^"]+)"', lambda m: 'href="' + lien_local(m.group(1)) + '"', corps)
     # Un tableau plus large que la page défile dans son cadre, au doigt et au clavier.
-    corps = re.sub(r"<table(?![^>]*\btabindex=)", '<table tabindex="0"', corps)
+    corps = corps.replace("<table>", '<div class="table-defile" tabindex="0"><table>')
+    corps = corps.replace("</table>", "</table></div>")
     titres = md.toc_tokens
     texte_h1 = ""
     m = re.search(r"<h1[^>]*>(.*?)</h1>", corps, re.S)
