@@ -27,18 +27,18 @@
 <h1 id="plugin-electrolyseur-piscine">Plugin Électrolyseur piscine</h1>
 <p>Ce plugin remonte dans Jeedom les mesures et l'état d'un électrolyseur au sel de piscine,
 et permet d'envoyer des commandes à l'appareil depuis un scénario.</p>
-<p>Il ne se connecte pas directement à l'électrolyseur : il interroge une <strong>passerelle Tasmota
+<p>Il ne se connecte pas directement à l'électrolyseur : il interroge une <strong>passerelle Tasmota
 équipée du module NeoPool</strong>, reliée à l'électrolyseur par son bus RS485. La passerelle expose
-l'ensemble des valeurs en HTTP ; le plugin les lit et les range dans les commandes de
+l'ensemble des valeurs en HTTP ; le plugin les lit et les range dans les commandes de
 l'équipement.</p>
 <p>Le plugin est indépendant des fabricants d'électrolyseurs et de Tasmota. Aucun modèle
-d'appareil n'est garanti : le bon fonctionnement dépend du firmware de la passerelle et du
+d'appareil n'est garanti : le bon fonctionnement dépend du firmware de la passerelle et du
 bus RS485 de l'électrolyseur.</p>
 <h2 id="ce-que-le-plugin-remonte">Ce que le plugin remonte</h2>
-<p>Chaque équipement reçoit les commandes suivantes. Une commande « masquée » n'est pas
-affichée par défaut sur le tableau de bord ; elle reste disponible dans l'onglet
+<p>Chaque équipement reçoit les commandes suivantes. Une commande « masquée » n'est pas
+affichée par défaut sur le tableau de bord ; elle reste disponible dans l'onglet
 <strong>Commandes</strong> et dans les scénarios.</p>
-<table>
+<table tabindex="0">
 <thead>
 <tr>
 <th>Commande</th>
@@ -240,93 +240,93 @@ affichée par défaut sur le tableau de bord ; elle reste disponible dans l'ongl
 </tr>
 </tbody>
 </table>
-<p>Les commandes historisées par défaut sont : température, pH, Redox, chlore libre, hydrolyse,
+<p>Les commandes historisées par défaut sont : température, pH, Redox, chlore libre, hydrolyse,
 état de l'hydrolyse, état de la filtration et disponibilité de la passerelle.</p>
 <h2 id="prerequis">Prérequis</h2>
 <ol>
 <li>Un électrolyseur au sel compatible avec la plateforme NeoPool (bus RS485, adresse Modbus 1).</li>
-<li>Une passerelle : un ESP8266 ou ESP32 relié au bus RS485 de l'électrolyseur par une interface
+<li>Une passerelle : un ESP8266 ou ESP32 relié au bus RS485 de l'électrolyseur par une interface
    RS485/TTL, alimenté par le connecteur de l'appareil, et flashé avec un firmware Tasmota
    compilé avec le module NeoPool. Le câblage et le firmware sont décrits dans la
    documentation officielle Tasmota du module NeoPool.</li>
 <li>La passerelle doit être joignable en HTTP depuis Jeedom, sur le même réseau.</li>
 </ol>
-<p>Le plugin ne réalise aucune écriture dans l'électrolyseur de lui-même : les actions
-passent par la commande « Envoyer une commande à la passerelle », qui transmet à la
+<p>Le plugin ne réalise aucune écriture dans l'électrolyseur de lui-même : les actions
+passent par la commande « Envoyer une commande à la passerelle », qui transmet à la
 passerelle la commande Tasmota saisie. Vous gardez donc la main sur ce qui est envoyé.</p>
 <h2 id="installation">Installation</h2>
 <ol>
 <li>Installer et activer le plugin depuis le Market, ou depuis le gestionnaire de plugins.</li>
-<li>Créer un équipement : <em>Plugins → Domotique → Électrolyseur piscine → Ajouter</em>.</li>
+<li>Créer un équipement : <em>Plugins → Objets connectés → Électrolyseur piscine → Ajouter</em>.</li>
 <li>Renseigner l'<strong>adresse de la passerelle</strong> (par exemple <code>192.168.1.50</code>), le délai d'attente
    et la fréquence de rafraîchissement.</li>
-<li>Cliquer sur <strong>Tester la connexion</strong> : le plugin affiche les mesures lues. Si le test
+<li>Cliquer sur <strong>Tester la connexion</strong> : le plugin affiche les mesures lues. Si le test
    échoue, vérifier l'adresse, le réseau et la présence du module NeoPool dans la réponse
    de la passerelle.</li>
-<li>Cliquer sur <strong>Sauvegarder</strong> : les commandes sont créées automatiquement.</li>
+<li>Cliquer sur <strong>Sauvegarder</strong> : les commandes sont créées automatiquement.</li>
 </ol>
 <p><img alt="Page de l'équipement avec le test de connexion réussi" src="../images/equipement-test-connexion.png" /></p>
 <h2 id="reglages-de-lequipement">Réglages de l'équipement</h2>
 <p>Les réglages se trouvent dans l'onglet <strong>Equipement</strong> de la page de l'équipement.</p>
 <ul>
-<li><strong>Nom de l'équipement</strong> : le nom affiché dans Jeedom, par exemple <code>Électrolyseur</code>.</li>
-<li><strong>Objet parent</strong>, <strong>Catégorie</strong>, <strong>Activer</strong>, <strong>Visible</strong>, <strong>Description</strong> : réglages
+<li><strong>Nom de l'équipement</strong> : le nom affiché dans Jeedom, par exemple <code>Électrolyseur</code>.</li>
+<li><strong>Objet parent</strong>, <strong>Catégorie</strong>, <strong>Activer</strong>, <strong>Visible</strong>, <strong>Description</strong> : réglages
   habituels d'un équipement Jeedom. Un équipement désactivé n'est plus relu
   automatiquement.</li>
-<li><strong>Adresse de la passerelle</strong> : adresse IP ou nom d'hôte de la passerelle Tasmota, par
-  exemple <code>192.168.1.50</code>. Ce champ est obligatoire : s'il est vide, l'enregistrement est
-  refusé avec le message « L’adresse de la passerelle est obligatoire (ex. 192.168.1.50) ».
+<li><strong>Adresse de la passerelle</strong> : adresse IP ou nom d'hôte de la passerelle Tasmota, par
+  exemple <code>192.168.1.50</code>. Ce champ est obligatoire : s'il est vide, l'enregistrement est
+  refusé avec le message « L’adresse de la passerelle est obligatoire (ex. 192.168.1.50) ».
   Les espaces en début et en fin sont retirés. Si l'adresse ne commence pas par <code>http://</code>
-  ou <code>https://</code>, le plugin ajoute <code>http://</code> ; un <code>/</code> final est retiré. Il n'y a pas de
+  ou <code>https://</code>, le plugin ajoute <code>http://</code> ; un <code>/</code> final est retiré. Il n'y a pas de
   valeur par défaut.</li>
-<li><strong>Délai d'attente (s)</strong> : temps d'attente maximal d'un échange avec la passerelle, en
-  secondes. Valeur par défaut : <strong>5</strong> ; une valeur vide ou égale à 0 est remplacée par 5 à
+<li><strong>Délai d'attente (s)</strong> : temps d'attente maximal d'un échange avec la passerelle, en
+  secondes. Valeur par défaut : <strong>5</strong> ; une valeur vide ou égale à 0 est remplacée par 5 à
   l'enregistrement. Le champ du formulaire est borné de <strong>1 à 30</strong> secondes. Ce délai
   s'applique à la lecture des mesures comme à l'envoi d'une commande.</li>
-<li><strong>Rafraîchir toutes les (minutes)</strong> : fréquence de lecture des mesures, en minutes.
-  Valeur par défaut : <strong>5</strong> ; une valeur vide ou égale à 0 est remplacée par 5 à
+<li><strong>Rafraîchir toutes les (minutes)</strong> : fréquence de lecture des mesures, en minutes.
+  Valeur par défaut : <strong>5</strong> ; une valeur vide ou égale à 0 est remplacée par 5 à
   l'enregistrement. Le champ du formulaire est borné de <strong>1 à 1440</strong> minutes. Jeedom
-  appelle le plugin une fois par minute : une lecture est lancée quand le nombre de
+  appelle le plugin une fois par minute : une lecture est lancée quand le nombre de
   minutes écoulées depuis la <strong>Dernière lecture</strong> atteint ce réglage. Si aucune lecture
   n'a encore réussi, la lecture est faite à la passe suivante.</li>
-<li><strong>Tester la connexion</strong> : le bouton utilise l'adresse et le délai actuellement saisis dans
-  la page, sans besoin de sauvegarder. En cas de succès, il affiche « Passerelle joignable,
-  mesures lues » et la liste des mesures reçues. En cas d'échec, il affiche le message
+<li><strong>Tester la connexion</strong> : le bouton utilise l'adresse et le délai actuellement saisis dans
+  la page, sans besoin de sauvegarder. En cas de succès, il affiche « Passerelle joignable,
+  mesures lues » et la liste des mesures reçues. En cas d'échec, il affiche le message
   d'erreur en rouge.</li>
 </ul>
 <h2 id="ce-que-le-plugin-enregistre-et-a-qui-il-parle">Ce que le plugin enregistre et à qui il parle</h2>
-<p>Le plugin enregistre dans Jeedom :</p>
+<p>Le plugin enregistre dans Jeedom :</p>
 <ul>
-<li>l'équipement et ses réglages : adresse de la passerelle, délai d'attente et fréquence de
-  rafraîchissement ;</li>
+<li>l'équipement et ses réglages : adresse de la passerelle, délai d'attente et fréquence de
+  rafraîchissement ;</li>
 <li>les 27 commandes listées plus haut, avec leur nom, leur visibilité, leur unité et leur
-  historisation ;</li>
+  historisation ;</li>
 <li>les valeurs reçues de la passerelle dans les commandes, et leur historique pour les
-  commandes historisées ;</li>
-<li>un journal propre, <em>Analyse → Logs → electrolysepiscine</em> : une ligne <code>debug</code> à chaque
+  commandes historisées ;</li>
+<li>un journal propre, <em>Analyse → Logs → electrolysepiscine</em> : une ligne <code>debug</code> à chaque
   lecture réussie, une ligne <code>info</code> à chaque commande envoyée, une ligne <code>warning</code> à
   chaque échec de lecture.</li>
 </ul>
 <p>Le plugin ne parle qu'à la passerelle dont l'adresse est saisie dans l'équipement, en HTTP
-GET, sur deux adresses de cette passerelle : <code>/cm?cmnd=Status%2010</code> pour lire les mesures
+GET, sur deux adresses de cette passerelle : <code>/cm?cmnd=Status%2010</code> pour lire les mesures
 et <code>/cm?cmnd=&lt;commande&gt;</code> pour envoyer une commande. Il n'utilise ni compte, ni service en
-ligne, ni démon, ni dépendance à installer : rien ne sort du réseau local.</p>
+ligne, ni démon, ni dépendance à installer : rien ne sort du réseau local.</p>
 <p>Si la passerelle ne répond pas ou répond mal, la commande <strong>Passerelle joignable</strong> passe à
 0, une ligne <code>warning</code> est écrite dans le journal, et les autres mesures gardent leur
 dernière valeur connue.</p>
 <h2 id="mot-de-passe-web-de-la-passerelle">Mot de passe web de la passerelle</h2>
-<p>Le plugin n'envoie aucun identifiant et n'a aucun champ pour un mot de passe : la requête
+<p>Le plugin n'envoie aucun identifiant et n'a aucun champ pour un mot de passe : la requête
 part sans en-tête d'authentification. Si la passerelle réclame un mot de passe web, la
 lecture échoue. Le test de connexion affiche alors un message d'erreur rouge (par exemple
-« La passerelle a renvoyé une erreur : … » ou « Réponse JSON illisible : la passerelle n’a
-pas renvoyé de JSON valide »), et une lecture automatique passe <strong>Passerelle joignable</strong> à 0
+« La passerelle a renvoyé une erreur : … » ou « Réponse JSON illisible : la passerelle n’a
+pas renvoyé de JSON valide »), et une lecture automatique passe <strong>Passerelle joignable</strong> à 0
 avec une ligne <code>warning</code> dans le journal.</p>
 <p>Pour utiliser le plugin avec une passerelle protégée, désactiver le mot de passe web de la
 passerelle dans Tasmota, ou réserver l'accès à la passerelle au réseau local.</p>
 <h2 id="rafraichissement">Rafraîchissement</h2>
-<p>Jeedom appelle le plugin toutes les minutes ; le plugin ne relit les mesures que lorsque le
+<p>Jeedom appelle le plugin toutes les minutes ; le plugin ne relit les mesures que lorsque le
 délai configuré est écoulé (5 minutes par défaut). La commande <strong>Rafraîchir</strong> force une
-lecture immédiate ; elle est utilisable dans un scénario et depuis le bouton du widget.</p>
+lecture immédiate ; elle est utilisable dans un scénario et depuis le bouton du widget.</p>
 <h2 id="tableau-de-bord">Tableau de bord</h2>
 <p>Le widget de l'équipement affiche les quatre mesures essentielles — température, pH, Redox et
 hydrolyse (avec une barre de production) —, l'état de la passerelle (<strong>Passerelle joignable</strong>
@@ -339,35 +339,37 @@ leur type, leur unité, leur visibilité et leur historisation. La colonne <stro
 de cocher <strong>Afficher</strong> ou <strong>Historiser</strong>, de modifier le nom et l'unité.</p>
 <p><img alt="Liste des commandes de l'équipement" src="../images/liste-commandes.png" /></p>
 <p>Quand on réenregistre l'équipement, les réglages déjà faits sur une commande existante
-sont conservés : nom, visibilité (<strong>Afficher</strong>), historisation (<strong>Historiser</strong>) et unité.
+sont conservés : nom, visibilité (<strong>Afficher</strong>), historisation (<strong>Historiser</strong>) et unité.
 Seuls le type et le sous-type sont réalignés sur la définition du plugin. Une commande
 supprimée est recréée au réenregistrement suivant avec son nom, sa visibilité, son
 historisation et son unité d'origine.</p>
 <h2 id="envoyer-une-commande">Envoyer une commande</h2>
 <p>La commande de type message <strong>Envoyer une commande à la passerelle</strong> transmet son texte à la
-passerelle. Exemple de scénario : envoyer <code>NPFiltration 2</code> pour passer la filtration en
-marche forcée.</p>
+passerelle. Exemple de scénario : envoyer <code>NPFiltration 1</code> pour mettre la filtration en
+marche manuelle. La vitesse se règle en faisant suivre l'état de <code>1</code> à <code>3</code>
+(<code>NPFiltration 1 2</code>) ; le mode de filtration se règle à part avec <code>NPFiltrationmode</code>
+(<code>0</code> manuel, <code>1</code> automatique, <code>2</code> chauffage, <code>3</code> smart, <code>4</code> intelligent, <code>13</code> contre-lavage).</p>
 <p><strong>La commande part telle quelle à l'appareil</strong> (seuls les espaces en début et en fin sont
-retirés) <strong>et agit sur le traitement de l'eau</strong> : vérifier son texte avant de l'envoyer,
+retirés) <strong>et agit sur le traitement de l'eau</strong> : vérifier son texte avant de l'envoyer,
 surtout dans un scénario automatique. Une commande vide est refusée, une commande contenant
 un retour à la ligne est refusée, et la longueur est limitée à 200 caractères. Les commandes
 disponibles dépendent du firmware et sont listées dans la documentation Tasmota du module
-NeoPool ; la réponse de la passerelle est conservée dans la commande « Dernière commande
-envoyée » (tronquée à 180 caractères) et dans le journal du plugin.</p>
-<p>Par défaut, cette commande est masquée sur le tableau de bord ; elle reste disponible dans
+NeoPool ; la réponse de la passerelle est conservée dans la commande « Dernière commande
+envoyée » (tronquée à 180 caractères) et dans le journal du plugin.</p>
+<p>Par défaut, cette commande est masquée sur le tableau de bord ; elle reste disponible dans
 les scénarios et dans l'onglet <strong>Commandes</strong> de l'équipement.</p>
 <h2 id="depannage">Dépannage</h2>
 <ul>
-<li><strong>« Passerelle injoignable »</strong> : l'adresse est fausse, la passerelle est éteinte, ou un
+<li><strong>« Passerelle injoignable »</strong> : l'adresse est fausse, la passerelle est éteinte, ou un
   pare-feu bloque le port 80.</li>
-<li><strong>« Aucun module NeoPool n'est présent dans la réponse »</strong> : la passerelle répond mais le
+<li><strong>« Aucun module NeoPool n'est présent dans la réponse »</strong> : la passerelle répond mais le
   firmware n'a pas été compilé avec le module NeoPool, ou le bus RS485 n'est pas relié.</li>
-<li><strong>La passerelle demande un mot de passe web</strong> : le plugin n'envoie aucun identifiant.
+<li><strong>La passerelle demande un mot de passe web</strong> : le plugin n'envoie aucun identifiant.
   Désactiver le mot de passe web de la passerelle (voir la section précédente).</li>
-<li><strong>« Réponse JSON illisible »</strong> : la passerelle a renvoyé autre chose que du JSON ; vérifier
+<li><strong>« Réponse JSON illisible »</strong> : la passerelle a renvoyé autre chose que du JSON ; vérifier
   l'adresse saisie (elle doit pointer sur la passerelle Tasmota) et la réponse de la
   passerelle dans un navigateur.</li>
-<li><strong>Mesures figées</strong> : la passerelle lit l'électrolyseur en Modbus ; vérifier le câblage A/B
+<li><strong>Mesures figées</strong> : la passerelle lit l'électrolyseur en Modbus ; vérifier le câblage A/B
   du bus et l'adresse Modbus (1). Vérifier aussi le réglage <strong>Rafraîchir toutes les
   (minutes)</strong> et que l'équipement est activé.</li>
 <li>Les journaux sont dans <em>Analyse → Logs → electrolysepiscine</em>.</li>

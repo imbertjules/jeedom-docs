@@ -35,7 +35,7 @@
 <main class="conteneur page-simple">
 <div>
 <h1>Page introuvable</h1>
-<p>Cette page n'existe pas. Version françaises des plugins :</p>
+<p>Cette page n'existe pas. Versions françaises des plugins :</p>
 <ul id="plugins"></ul>
 <p lang="en">This page does not exist. <a id="accueil" href="#">Documentation list</a></p>
 </div>
@@ -48,6 +48,7 @@
 <script>
 (function () {
   var ids = ["electrolysepiscine", "solarcloudpv", "mowconnect"];
+  var noms = ["Électrolyseur piscine", "Onduleur solaire SolarCloud", "MowConnect"];
   var racine = window.__racine || "/";
   var accueil = document.getElementById("accueil");
   if (accueil) accueil.href = racine;
@@ -57,7 +58,7 @@
       var li = document.createElement("li");
       var a = document.createElement("a");
       a.href = racine + ids[j] + "/fr_FR/";
-      a.textContent = ids[j];
+      a.textContent = noms[j] || ids[j];
       li.appendChild(a);
       liste.appendChild(li);
     }

@@ -60,9 +60,47 @@ PLUGINS = [
 ]
 
 LANGUES = [
-    {"code": "fr_FR", "html": "fr", "nom": "Français", "sommaire": "Sommaire", "retour": "Retour à la liste", "doc": "Documentation"},
-    {"code": "en_US", "html": "en", "nom": "English", "sommaire": "Contents", "retour": "Back to list", "doc": "Documentation"},
+    {
+        "code": "fr_FR",
+        "html": "fr",
+        "nom": "Français",
+        "sommaire": "Sommaire",
+        "retour": "Retour à la liste",
+        "doc": "Documentation",
+        "pied": "Plugins indépendants des fabricants et de Jeedom.",
+        "forum": "Forum Jeedom",
+        "icone": "Icône du plugin {nom}",
+    },
+    {
+        "code": "en_US",
+        "html": "en",
+        "nom": "English",
+        "sommaire": "Contents",
+        "retour": "Back to list",
+        "doc": "Documentation",
+        "pied": "Plugins independent of the manufacturers and of Jeedom.",
+        "forum": "Jeedom forum",
+        "icone": "Icon of the {nom} plugin",
+    },
 ]
+
+# Textes d'habillage écrits en français par ce script : interdits sur une page anglaise.
+HABILLAGE_FRANCAIS = (
+    "Plugins indépendants",
+    "Forum Jeedom",
+    "Icône du plugin",
+    "Retour à la liste",
+    "Choisissez une langue",
+    "Activez JavaScript",
+    "Documentation des plugins Jeedom",
+    "Version françaises",
+    "Versions françaises",
+    "Cette page n'existe pas",
+)
+
+# Éléments dont le contenu n'est ni du texte courant ni de l'habillage à espacer.
+PROTEGES = frozenset({"code", "pre", "script", "style"})
+MOTIF_BALISE = re.compile(r"(<!--.*?-->|<![^>]*>|</?[a-zA-Z][^>]*>)", re.S)
 
 COURRIEL = re.compile(r"[A-Za-z0-9._%+\-]+@[A-Za-z0-9.\-]+\.[A-Za-z]{2,}")
 
@@ -269,6 +307,8 @@ main table {
   width: max-content;
   max-width: 100%;
   overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior-x: contain;
   border-collapse: collapse;
   margin: 1.1rem 0;
   font-size: 0.95rem;
@@ -278,8 +318,10 @@ main th, main td {
   padding: 0.45rem 0.6rem;
   text-align: left;
   vertical-align: top;
-  overflow-wrap: anywhere;
+  overflow-wrap: normal;
+  word-break: normal;
 }
+main th code, main td code { overflow-wrap: anywhere; }
 main th { background: var(--code-fond); }
 main img {
   display: block;
@@ -309,7 +351,7 @@ main img {
 }
 .plugin .icone { width: 84px; flex: 0 0 auto; }
 .plugin-texte { flex: 1 1 15rem; min-width: 0; }
-.plugin h2 { margin: 0 0 0.4rem; font-size: 1.3rem; }
+.plugin h2 { margin: 0 0 0.4rem; font-size: 1.3rem; border-top: 0; padding-top: 0; }
 .plugin p { margin: 0.35rem 0; }
 .plugin .description-en { color: var(--texte-doux); }
 .plugin .liens { margin-top: 0.7rem; font-weight: 600; }
@@ -378,6 +420,52 @@ def lien_local(href: str) -> str:
     return href + "/"
 
 
+def _nom_balise(balise: str) -> str:
+    m = re.match(r"</?\s*([a-zA-Z0-9]+)", balise)
+    return m.group(1).lower() if m else ""
+
+
+def _parcourir(texte: str):
+    """Rend (texte, est_texte_courant) pour chaque morceau, balises comprises."""
+    profondeur = 0
+    for morceau in MOTIF_BALISE.split(texte):
+        if not morceau:
+            continue
+        if MOTIF_BALISE.fullmatch(morceau):
+            nom = "" if morceau.startswith("<!") else _nom_balise(morceau)
+            if morceau.startswith("</"):
+                if nom in PROTEGES:
+                    profondeur = max(0, profondeur - 1)
+            elif nom in PROTEGES and not morceau.endswith("/>"):
+                profondeur += 1
+            yield morceau, False
+        else:
+            yield morceau, profondeur == 0
+
+
+def espaces_insecables(texte: str) -> str:
+    """Met une espace insécable devant ; : ? ! et dans les guillemets « », hors code, pre et attributs."""
+    morceaux = []
+    for morceau, courant in _parcourir(texte):
+        if not courant:
+            morceaux.append(morceau)
+            continue
+        morceau = re.sub(r" +([;:?!])", "\u00a0\\1", morceau)
+        morceau = re.sub(r"«[ \u00a0\u202f]*", "«\u00a0", morceau)
+        morceau = re.sub(r"[ \u00a0\u202f]*»", "\u00a0»", morceau)
+        morceaux.append(morceau)
+    return "".join(morceaux)
+
+
+def texte_visible(texte: str) -> str:
+    """Texte affiché, sans balises, attributs, code, pre, script ni style."""
+    morceaux = []
+    for morceau, courant in _parcourir(texte):
+        if courant:
+            morceaux.append(morceau)
+    return html.unescape("".join(morceaux))
+
+
 def rendre_markdown(source: str):
     md = markdown.Markdown(
         extensions=["tables", "fenced_code", "sane_lists", "toc"],
@@ -385,6 +473,8 @@ def rendre_markdown(source: str):
     )
     corps = md.convert(source)
     corps = re.sub(r'href="([^"]+)"', lambda m: 'href="' + lien_local(m.group(1)) + '"', corps)
+    # Un tableau plus large que la page défile dans son cadre, au doigt et au clavier.
+    corps = re.sub(r"<table(?![^>]*\btabindex=)", '<table tabindex="0"', corps)
     titres = md.toc_tokens
     texte_h1 = ""
     m = re.search(r"<h1[^>]*>(.*?)</h1>", corps, re.S)
@@ -432,7 +522,7 @@ def page_plugin(plugin, info, langue, autre, doc_html, titres, titre_h1, genre, 
 <div class="conteneur entete-interieur">
 <a class="retour" href="{rel}">← {esc(langue['retour'])}</a>
 <div class="identite">
-<img class="icone" src="{rel}assets/icones/{plugin['id']}.png" alt="Icône du plugin {esc(nom)}" width="56" height="63">
+<img class="icone" src="{rel}assets/icones/{plugin['id']}.png" alt="{esc(langue['icone'].format(nom=nom))}" width="56" height="63">
 <span class="nom">{esc(nom)}</span>
 </div>
 <nav class="actions" aria-label="{esc(langue['doc'])}">
@@ -465,8 +555,8 @@ def page_plugin(plugin, info, langue, autre, doc_html, titres, titre_h1, genre, 
 </div>
 <footer class="pied">
 <div class="conteneur">
-<p class="independance">Plugins indépendants des fabricants et de Jeedom.</p>
-<p><a href="{esc(forum)}" rel="noopener">Forum Jeedom</a></p>
+<p class="independance">{esc(langue['pied'])}</p>
+<p><a href="{esc(forum)}" rel="noopener">{esc(langue['forum'])}</a></p>
 </div>
 </footer>
 </body>
@@ -576,8 +666,11 @@ def page_aiguillage(plugin, info) -> str:
 """
 
 
-def page_404() -> str:
+def page_404(donnees) -> str:
     ids_js = json.dumps([p["id"] for p in PLUGINS])
+    noms_js = json.dumps(
+        [nom_plugin(donnees[p["id"]]["info"], "fr") for p in PLUGINS], ensure_ascii=False
+    )
     return f"""<!DOCTYPE html>
 <html lang="fr">
 <head>
@@ -615,7 +708,7 @@ def page_404() -> str:
 <main class="conteneur page-simple">
 <div>
 <h1>Page introuvable</h1>
-<p>Cette page n'existe pas. Version françaises des plugins :</p>
+<p>Cette page n'existe pas. Versions françaises des plugins :</p>
 <ul id="plugins"></ul>
 <p lang="en">This page does not exist. <a id="accueil" href="#">Documentation list</a></p>
 </div>
@@ -628,6 +721,7 @@ def page_404() -> str:
 <script>
 (function () {{
   var ids = {ids_js};
+  var noms = {noms_js};
   var racine = window.__racine || "/";
   var accueil = document.getElementById("accueil");
   if (accueil) accueil.href = racine;
@@ -637,7 +731,7 @@ def page_404() -> str:
       var li = document.createElement("li");
       var a = document.createElement("a");
       a.href = racine + ids[j] + "/fr_FR/";
-      a.textContent = ids[j];
+      a.textContent = noms[j] || ids[j];
       li.appendChild(a);
       liste.appendChild(li);
     }}
@@ -693,7 +787,9 @@ def construire(sources: dict, cible: Path) -> dict:
         depot, ref, info = d["depot"], d["ref"], d["info"]
         (cible / "assets" / "icones" / f"{pid}.png").write_bytes(depot.lire(ref, plugin["icone"]))
         (cible / pid).mkdir(parents=True, exist_ok=True)
-        (cible / pid / "index.html").write_text(page_aiguillage(plugin, info), encoding="utf-8")
+        (cible / pid / "index.html").write_text(
+            espaces_insecables(page_aiguillage(plugin, info)), encoding="utf-8"
+        )
         doc = plugin["docs"]
         images = depot.fichiers(ref, f"{doc}/images")
         for chemin in images:
@@ -708,6 +804,8 @@ def construire(sources: dict, cible: Path) -> dict:
                 source_md = depot.lire(ref, f"{doc}/{langue['code']}/{genre}.md").decode("utf-8")
                 corps, titres, titre_h1 = rendre_markdown(source_md)
                 page = page_plugin(plugin, info, langue, autre, corps, titres, titre_h1, genre, forum)
+                if langue["html"] == "fr":
+                    page = espaces_insecables(page)
                 if genre == "index":
                     destination = cible / pid / langue["code"] / "index.html"
                 else:
@@ -715,8 +813,8 @@ def construire(sources: dict, cible: Path) -> dict:
                 destination.parent.mkdir(parents=True, exist_ok=True)
                 destination.write_text(page, encoding="utf-8")
 
-    (cible / "index.html").write_text(page_accueil(donnees), encoding="utf-8")
-    (cible / "404.html").write_text(page_404(), encoding="utf-8")
+    (cible / "index.html").write_text(espaces_insecables(page_accueil(donnees)), encoding="utf-8")
+    (cible / "404.html").write_text(espaces_insecables(page_404(donnees)), encoding="utf-8")
     return donnees
 
 
@@ -745,6 +843,24 @@ def verifier(cible: Path) -> list[str]:
         texte = page.read_text(encoding="utf-8", errors="replace")
         rel_page = page.relative_to(cible).as_posix()
         dossier_page = page.parent
+        m_lang = re.search(r'<html[^>]*\blang="([^"]+)"', texte)
+        langue_page = m_lang.group(1) if m_lang else ""
+        if langue_page == "en" or "/en_US/" in "/" + rel_page:
+            visible = texte_visible(texte)
+            alts = " ".join(html.unescape(v) for v in re.findall(r'\balt="([^"]*)"', texte))
+            for fragment in HABILLAGE_FRANCAIS:
+                if fragment in visible or fragment in alts:
+                    erreurs.append(
+                        f"texte d'habillage français sur une page anglaise : {rel_page} (« {fragment} »)"
+                    )
+        if langue_page == "fr" or "/fr_FR/" in "/" + rel_page:
+            visible = texte_visible(texte)
+            for m in re.finditer(r"(?<![\u00a0\u202f]) [;:?!]", visible):
+                extrait = visible[max(0, m.start() - 25):m.end() + 10].replace("\n", " ")
+                erreurs.append(
+                    f"espace simple avant « {m.group(0).strip()} » sur une page française : "
+                    f"{rel_page} (« {extrait} »)"
+                )
         for attr in re.findall(r'(?:href|src)="([^"]+)"', texte):
             valeur = html.unescape(attr).strip()
             if not valeur or valeur.startswith(("#", "//", "data:")):
