@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Onduleur solaire SolarCloud</title>
+<link rel="stylesheet" href="../../assets/style.css">
+</head>
+<body>
+<header class="entete">
+<div class="conteneur entete-interieur">
+<a class="retour" href="../../">← Back to list</a>
+<div class="identite">
+<img class="icone" src="../../assets/icones/solarcloudpv.png" alt="Icon of the Onduleur solaire SolarCloud plugin" width="56" height="63">
+<span class="nom">Onduleur solaire SolarCloud</span>
+</div>
+<nav class="actions" aria-label="Documentation">
+<a href="./">Documentation</a>
+<a href="changelog/">Changelog</a>
+<span class="langues"><span class="langue-active" aria-current="true">English</span><span class="sep">·</span><a href="../fr_FR/" hreflang="fr" lang="fr">Français</a></span>
+</nav>
+</div>
+</header>
+<div class="conteneur mise-en-page">
+<nav class="sommaire" aria-label="Contents"><p class="sommaire-titre">Contents</p><ul><li><a href="#what-it-does">What it does</a></li><li><a href="#getting-the-application-key">Getting the application key</a></li><li><a href="#installation">Installation</a></li><li><a href="#configuration-settings">Configuration settings</a></li><li><a href="#commands">Commands</a></li><li><a href="#what-is-stored-in-jeedom">What is stored in Jeedom</a></li><li><a href="#screenshots">Screenshots</a></li><li><a href="#before-you-buy">Before you buy</a></li><li><a href="#troubleshooting">Troubleshooting</a></li><li><a href="#help">Help</a></li><li><a href="#licence">Licence</a></li></ul></nav>
+<main>
+<h1 id="onduleur-solaire-solarcloud">Onduleur solaire SolarCloud</h1>
+<p>Jeedom plugin for monitoring a photovoltaic installation whose data is exposed by
+the manufacturer's iSolarCloud OpenAPI.</p>
+<p>The plugin <em>reads</em> measurements and copies them into Jeedom. It never sends a
+command to the inverter: no power limit, no shutdown, no setting change. That is
+a deliberate choice — a control plugin would put the hardware warranty at risk
+and expose the user to a wrong move.</p>
+<p>The plugin is independent of the inverter manufacturer. No device model is
+described as tested or guaranteed: the plugin relies on the iSolarCloud API, not
+on a specific model.</p>
+<h2 id="what-it-does">What it does</h2>
+<ul>
+<li>opens a session on the service with an application key (free from the
+  manufacturer's developer portal) and the account that already sees the plants
+  in a browser;</li>
+<li>fetches the plant list of the account and creates one Jeedom equipment per
+  plant;</li>
+<li>polls real-time data every 5 minutes and creates <em>one info command per data
+  point</em> returned by the service, with its label and unit. Numeric points are
+  historised; text points are not;</li>
+<li>copies, if you ask for it, the chosen points into six main commands (instant
+  power, energy today, total energy, battery state of charge, grid power, instant
+  consumption);</li>
+<li>renders a dashboard widget with four of those commands (instant power, energy
+  today, battery state of charge, grid power) and the connection status;</li>
+<li>keeps a connection status command and logs the last readable error.</li>
+</ul>
+<h2 id="getting-the-application-key">Getting the application key</h2>
+<p>The application key is free. According to the developer portal's "Quick start"
+page, read at https://developer-api.isolarcloud.com:</p>
+<ol>
+<li>Create an account on the developer portal, then submit the account creation
+   request for approval.</li>
+<li>Submit an application: provide the application details and your API usage
+   requirements.</li>
+<li>Once the application is approved, the portal generates an application key
+   (AppKey) for that application. This key gives access to the basic, free APIs.</li>
+</ol>
+<p>Then copy the key into the <strong>Application key</strong> field on the plugin's
+<strong>Configuration</strong> page. The application creation screens are only visible with an
+account: follow the instructions displayed by the portal.</p>
+<h2 id="installation">Installation</h2>
+<ol>
+<li>Install the plugin from the Jeedom Market and enable it.</li>
+<li>Open <strong>Plugins → Energy → Onduleur solaire SolarCloud</strong>, then <strong>Configuration</strong>.</li>
+<li>Fill in the application key, the account and the password, then click
+   <strong>Test the connection</strong>: a sentence says whether the service accepted the
+   account and names the visible plants.</li>
+<li>Click <strong>Fetch plants</strong>: one equipment is created per plant and the result
+   says how many plants were created or found.</li>
+<li>Open each equipment, click <strong>Discover commands</strong> to create the measurement
+   commands, then match the six main commands in the match lists (or use
+   <strong>Suggest matches</strong>). Click <strong>Save</strong>, then <strong>Refresh</strong>: the dashboard widget
+   displays the values of the matched commands.</li>
+</ol>
+<h2 id="configuration-settings">Configuration settings</h2>
+<p>The main fields are in the <strong>Portal account</strong> and <strong>Connection</strong> panels of the
+<strong>Configuration</strong> page. The settings below are for troubleshooting and should
+only be changed in the cases indicated.</p>
+<div class="table-defile" tabindex="0"><table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Default value</th>
+<th>What it does and when to change it</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Application key</td>
+<td>empty</td>
+<td>key obtained on the developer portal; replace it if you create another application</td>
+</tr>
+<tr>
+<td>System code</td>
+<td><code>901</code></td>
+<td>keep <code>901</code> unless the developer portal states otherwise</td>
+</tr>
+<tr>
+<td>Account login</td>
+<td>empty</td>
+<td>account that sees the plants in a browser</td>
+</tr>
+<tr>
+<td>Password</td>
+<td>empty</td>
+<td>password of that account</td>
+</tr>
+<tr>
+<td>Label language</td>
+<td>French (<code>fr_FR</code>) in a French Jeedom, English (<code>en_US</code>) otherwise</td>
+<td>language requested from the service for labels and used by the widget; choice French or English</td>
+</tr>
+<tr>
+<td>Service address</td>
+<td><code>https://gateway.isolarcloud.eu</code></td>
+<td>iSolarCloud gateway address; change it only if the developer portal gives another regional address</td>
+</tr>
+<tr>
+<td>Maximum delay (s)</td>
+<td><code>15</code></td>
+<td>maximum time, in seconds, of a request to the service; increase it if the network is slow, <code>15</code> is fine in most cases</td>
+</tr>
+<tr>
+<td>Detailed log</td>
+<td>unchecked (<code>0</code>)</td>
+<td>logs every service call (path, duration, HTTP code) in the plugin log; check it for troubleshooting, uncheck it afterwards</td>
+</tr>
+<tr>
+<td>Plants endpoint</td>
+<td><code>/openapi/getPowerStationList</code></td>
+<td>path called for the plant list; change it only if the service renames its endpoints</td>
+</tr>
+<tr>
+<td>Measurements endpoint</td>
+<td><code>/openapi/getPsRealTimeData</code></td>
+<td>path called for real-time measurements; change it only if the service renames its endpoints</td>
+</tr>
+</tbody>
+</table></div>
+<p>The connection timeout to the service is 5 seconds; the <strong>Maximum delay (s)</strong>
+field sets the maximum total duration of the request.</p>
+<h2 id="commands">Commands</h2>
+<div class="table-defile" tabindex="0"><table>
+<thead>
+<tr>
+<th>Command</th>
+<th>Type</th>
+<th>Purpose</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>point_&lt;id&gt;</code></td>
+<td>info</td>
+<td>one per data point returned by the service; historised when the value is numeric, not historised when the value is text</td>
+</tr>
+<tr>
+<td><code>main_power</code></td>
+<td>info</td>
+<td>instant power (point chosen by you)</td>
+</tr>
+<tr>
+<td><code>main_energy_today</code></td>
+<td>info</td>
+<td>energy produced today (point chosen by you)</td>
+</tr>
+<tr>
+<td><code>main_energy_total</code></td>
+<td>info</td>
+<td>total energy produced (point chosen by you)</td>
+</tr>
+<tr>
+<td><code>main_battery</code></td>
+<td>info</td>
+<td>battery state of charge (point chosen by you)</td>
+</tr>
+<tr>
+<td><code>main_grid</code></td>
+<td>info</td>
+<td>power exchanged with the grid (point chosen by you)</td>
+</tr>
+<tr>
+<td><code>main_consumption</code></td>
+<td>info</td>
+<td>instant consumption (point chosen by you)</td>
+</tr>
+<tr>
+<td><code>status</code></td>
+<td>info</td>
+<td>connection status, displayed as <strong>Connection status</strong></td>
+</tr>
+<tr>
+<td><code>refresh</code></td>
+<td>action</td>
+<td>refresh the equipment now, displayed as <strong>Refresh</strong></td>
+</tr>
+</tbody>
+</table></div>
+<p>The six main commands are optional: each one only copies the point you chose for
+it. No measurement code is hard-coded: commands are created from what the service
+actually returns. If the manufacturer adds a data point, it shows up on the next
+synchronisation.</p>
+<p>The dashboard widget displays four main commands (instant power, energy today,
+battery state of charge, grid power) and the connection status. Total energy and
+instant consumption remain available as commands of the equipment.</p>
+<h2 id="what-is-stored-in-jeedom">What is stored in Jeedom</h2>
+<ul>
+<li>The <em>password</em>, the <em>application key</em>, the <em>session token</em> and the
+  <em>refresh token</em> are encrypted before being stored in the plugin
+  configuration.</li>
+<li>The <em>account login</em> and the other settings (system code, service address,
+  language, delay, detailed log, endpoint paths) are stored in clear text in the
+  plugin configuration.</li>
+<li>For each plant, the plugin stores in clear text the name, plant identifier,
+  capacity, name returned by the service, the six main command matches and the
+  room of the equipment.</li>
+<li>The plugin also stores the timestamp of the last plant fetch; it does not store
+  a date for a connection test.</li>
+<li>Measurements are stored in the commands, with their date; history is kept for
+  numeric commands.</li>
+</ul>
+<p>No data is sent to any service other than the manufacturer's.</p>
+<h2 id="screenshots">Screenshots</h2>
+<p><img alt="Plugin Configuration page" src="../images/01-configuration.png" /></p>
+<p><em>Configuration page: key, account, service address and advanced settings.</em></p>
+<p><img alt="List of plants created as equipments" src="../images/02-centrales.png" /></p>
+<p><em>Plant list: one equipment per plant of the account.</em></p>
+<p><img alt="Settings and main commands of a plant" src="../images/03-commandes.png" /></p>
+<p><em>Plant equipment: settings and matched main commands.</em></p>
+<p><img alt="Dashboard widget" src="../images/04-widget.png" /></p>
+<p><em>Dashboard widget: instant power, energy today, battery state of charge, grid power and connection status.</em></p>
+<h2 id="before-you-buy">Before you buy</h2>
+<ul>
+<li>An account on the manufacturer's developer portal is required to obtain an
+  application key. It is free; the plugin cannot work without it.</li>
+<li>Endpoint names may vary with the service version. The service address and the
+  timeout are configurable; the detailed log shows the service calls when
+  something goes wrong.</li>
+<li>Refresh is every 5 minutes, the update rate announced by the service.</li>
+</ul>
+<h2 id="troubleshooting">Troubleshooting</h2>
+<div class="table-defile" tabindex="0"><table>
+<thead>
+<tr>
+<th>Symptom</th>
+<th>Likely cause</th>
+<th>What to do</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Application key missing: enter the key provided by the developer portal.</code></td>
+<td><strong>Application key</strong> field empty</td>
+<td>fill in the key obtained on the developer portal</td>
+</tr>
+<tr>
+<td><code>API refusal (…): er_invalid_appkey</code> or a message about the key</td>
+<td>wrong or inactive application key</td>
+<td>check the key on the developer portal</td>
+</tr>
+<tr>
+<td><code>Account login or password missing.</code></td>
+<td>login or password empty</td>
+<td>fill in both fields</td>
+</tr>
+<tr>
+<td><code>API refusal (/openapi/login): …</code></td>
+<td>login or password rejected</td>
+<td>try the same account in the manufacturer's browser site</td>
+</tr>
+<tr>
+<td><code>Service unreachable (…): …</code></td>
+<td>no network, wrong service address or delay too short</td>
+<td>check the service address and the Internet connection; increase <strong>Maximum delay (s)</strong> if the network is slow</td>
+</tr>
+<tr>
+<td><code>The service answered HTTP …</code></td>
+<td>the manufacturer's service answers badly or is temporarily unavailable</td>
+<td>try again later; tick <strong>Detailed log</strong> to see the details</td>
+</tr>
+<tr>
+<td><code>Unreadable response (…): this is not JSON.</code></td>
+<td>the service address does not point to the iSolarCloud service</td>
+<td>check the service address; tick <strong>Detailed log</strong></td>
+</tr>
+<tr>
+<td>No plant</td>
+<td>the account sees no plant</td>
+<td>add the plant to the account, or use the owner account</td>
+</tr>
+<tr>
+<td><code>No measurement point in the service response.</code></td>
+<td>plant without an online gateway</td>
+<td>check the gateway in the manufacturer app</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="help">Help</h2>
+<p>For any question or difficulty, open a topic on the Jeedom forum
+https://community.jeedom.com with the <code>plugin-solarcloudpv</code> tag.</p>
+<p>Before asking for help:</p>
+<ol>
+<li>tick <strong>Detailed log</strong> on the <strong>Configuration</strong> page, repeat the failing
+   action (for example <strong>Fetch plants</strong>) and write down the message;</li>
+<li>attach to your message the <code>solarcloudpv</code> plugin log (Jeedom menu <strong>Analysis →
+   Logs</strong>) and the message of the <strong>Connection status</strong> command;</li>
+<li>give the plugin version (1.0.0) and the exact message from the service.</li>
+</ol>
+<p>Never attach your password, application key or session tokens.</p>
+<h2 id="licence">Licence</h2>
+<p>AGPL v3, like the Jeedom core.</p>
+</main>
+</div>
+<footer class="pied">
+<div class="conteneur">
+<p class="independance">Plugins independent of the manufacturers and of Jeedom.</p>
+<p><a href="https://community.jeedom.com/" rel="noopener">Jeedom forum</a></p>
+</div>
+</footer>
+</body>
+</html>

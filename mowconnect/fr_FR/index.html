@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MowConnect</title>
+<link rel="stylesheet" href="../../assets/style.css">
+</head>
+<body>
+<header class="entete">
+<div class="conteneur entete-interieur">
+<a class="retour" href="../../">← Retour à la liste</a>
+<div class="identite">
+<img class="icone" src="../../assets/icones/mowconnect.png" alt="Icône du plugin MowConnect" width="56" height="63">
+<span class="nom">MowConnect</span>
+</div>
+<nav class="actions" aria-label="Documentation">
+<a href="./">Documentation</a>
+<a href="changelog/">Changelog</a>
+<span class="langues"><span class="langue-active" aria-current="true">Français</span><span class="sep">·</span><a href="../en_US/" hreflang="en" lang="en">English</a></span>
+</nav>
+</div>
+</header>
+<div class="conteneur mise-en-page">
+<nav class="sommaire" aria-label="Sommaire"><p class="sommaire-titre">Sommaire</p><ul><li><a href="#ce-que-le-plugin-apporte">Ce que le plugin apporte</a></li><li><a href="#prerequis">Prérequis</a></li><li><a href="#installation">Installation</a></li><li><a href="#configuration-du-compte">Configuration du compte</a></li><li><a href="#ajouter-une-tondeuse">Ajouter une tondeuse</a></li><li><a href="#les-commandes">Les commandes</a></li><li><a href="#le-widget-du-tableau-de-bord">Le widget du tableau de bord</a></li><li><a href="#exemples-de-scenarios">Exemples de scénarios</a></li><li><a href="#rafraichissement-et-reactivite">Rafraîchissement et réactivité</a></li><li><a href="#ce-qui-est-enregistre-et-le-service-utilise">Ce qui est enregistré et le service utilisé</a></li><li><a href="#limites-connues">Limites connues</a></li><li><a href="#depannage">Dépannage</a></li><li><a href="#aide">Aide</a></li></ul></nav>
+<main>
+<h1 id="mowconnect">MowConnect</h1>
+<p>MowConnect relie votre tondeuse robot à Jeedom : vous voyez son état, sa
+batterie et son firmware dans votre tableau de bord, et vous la lancez, la
+mettez en pause ou la renvoyez à sa base depuis un scénario.</p>
+<p>Le plugin parle au compte de l'application mobile du constructeur. Il ne
+remplace pas cette application : celle-ci reste nécessaire pour la première
+installation, le jardin et les réglages de tonte.</p>
+<p>Le plugin est indépendant du fabricant : il utilise le compte et le service en
+ligne de l'application mobile, sans affiliation avec MOVA ou Dreame.</p>
+<h2 id="ce-que-le-plugin-apporte">Ce que le plugin apporte</h2>
+<ul>
+<li>L'état de la tondeuse dans Jeedom : tonte en cours, en attente, en pause,
+  retour à la base, en charge, charge terminée, charge suspendue, cartographie,
+  mise à jour.</li>
+<li>La batterie en pourcentage, avec historique.</li>
+<li>L'état de charge et l'état de la mise à jour du firmware.</li>
+<li>Cinq commandes : démarrer, arrêter, pause, retour à la base et rafraîchir.</li>
+<li>Un rafraîchissement automatique toutes les cinq minutes, et à la demande.</li>
+</ul>
+<h2 id="prerequis">Prérequis</h2>
+<ul>
+<li>Jeedom 4.2 ou plus récent.</li>
+<li>Un compte dans l'application mobile du constructeur (MOVA ou Dreame), avec la
+  tondeuse déjà appairée sur ce compte.</li>
+<li>Une connexion Internet depuis le Jeedom : le plugin interroge le service en
+  ligne du constructeur, il ne dialogue pas directement avec la tondeuse sur le
+  réseau local.</li>
+</ul>
+<h2 id="installation">Installation</h2>
+<ol>
+<li>Installez le plugin depuis le Market Jeedom, puis activez-le.</li>
+<li>Ouvrez la page de configuration du plugin.</li>
+</ol>
+<h2 id="configuration-du-compte">Configuration du compte</h2>
+<p>Dans la page de configuration du plugin :</p>
+<ol>
+<li>Choisissez la <strong>Famille de tondeuse</strong> correspondant à votre application
+   mobile : <strong>MOVA</strong> ou <strong>Dreame</strong>.</li>
+<li>Choisissez la <strong>Zone du compte</strong> : <strong>Europe</strong> par défaut, <strong>Amérique du
+   Nord</strong>, <strong>Asie</strong> ou <strong>Chine</strong>. C'est la zone affichée dans les réglages de
+   l'application mobile.</li>
+<li>Saisissez l'<strong>Identifiant</strong> (adresse électronique) et le <strong>Mot de passe</strong> de
+   l'application mobile.</li>
+<li>Cliquez sur <strong>Tester la connexion</strong>. Le message indique le nombre de
+   tondeuses trouvées sur le compte, par exemple « Connexion réussie — 1
+   tondeuse(s) sur le compte ».</li>
+</ol>
+<p><img alt="Page de configuration de MowConnect avec le message Connexion réussie après le test" src="../images/01-configuration-test.png" /></p>
+<p><strong>Laissez le champ Mot de passe rempli.</strong> Le mot de passe est chiffré par
+Jeedom dans la base : il n'est pas enregistré en clair. Il sert à rouvrir la
+session quand le service refuse le jeton d'accès ou quand le jeton de
+rafraîchissement ne permet plus de se reconnecter. Si vous videz ce champ, la
+session gardée est effacée et le plugin ne peut plus se reconnecter tout seul :
+le rafraîchissement échoue avec « identifiants absents » jusqu'à ce que vous
+saisissiez de nouveau le mot de passe. Le laisser enregistré ne l'expose ni
+dans les journaux ni dans les messages d'erreur : le plugin masque le mot de
+passe et les jetons avant de les écrire.</p>
+<h2 id="ajouter-une-tondeuse">Ajouter une tondeuse</h2>
+<ol>
+<li>Dans le plugin, cliquez sur <strong>Ajouter</strong>.</li>
+<li>Donnez un nom à l'équipement (<strong>Nom de la tondeuse</strong>), choisissez son
+   <strong>Objet parent</strong>.</li>
+<li>Cliquez sur <strong>Lister les tondeuses</strong>, puis choisissez la tondeuse dans
+   <strong>Tondeuse du compte</strong>.</li>
+<li>Cliquez sur <strong>Sauvegarder</strong>, puis sur <strong>Rafraîchir</strong> : l'état courant
+   s'affiche.</li>
+</ol>
+<p>Répétez l'opération pour chaque tondeuse du compte.</p>
+<p><img alt="Liste des tondeuses du plugin avec l'icône MowConnect" src="../images/02-liste-tondeuses.png" /></p>
+<h2 id="les-commandes">Les commandes</h2>
+<div class="table-defile" tabindex="0"><table>
+<thead>
+<tr>
+<th>Commande</th>
+<th>Type</th>
+<th>Usage</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>État</td>
+<td>info</td>
+<td>Libellé de l'état courant</td>
+</tr>
+<tr>
+<td>Activité</td>
+<td>info</td>
+<td>Forme normalisée de l'état, pratique en scénario</td>
+</tr>
+<tr>
+<td>Batterie</td>
+<td>info</td>
+<td>Pourcentage, historisé</td>
+</tr>
+<tr>
+<td>État de charge</td>
+<td>info</td>
+<td>En charge, hors base, charge terminée…</td>
+</tr>
+<tr>
+<td>Firmware</td>
+<td>info</td>
+<td>État de la mise à jour du firmware</td>
+</tr>
+<tr>
+<td>Dernière synchronisation</td>
+<td>info</td>
+<td>Date du dernier rafraîchissement réussi</td>
+</tr>
+<tr>
+<td>Démarrer</td>
+<td>action</td>
+<td>Lance la tonte</td>
+</tr>
+<tr>
+<td>Arrêter</td>
+<td>action</td>
+<td>Arrête la tonte</td>
+</tr>
+<tr>
+<td>Pause</td>
+<td>action</td>
+<td>Met la tondeuse en pause</td>
+</tr>
+<tr>
+<td>Retour à la base</td>
+<td>action</td>
+<td>Demande le retour au chargeur</td>
+</tr>
+<tr>
+<td>Rafraîchir</td>
+<td>action</td>
+<td>Relit l'état immédiatement</td>
+</tr>
+</tbody>
+</table></div>
+<p>Seule la commande <strong>Batterie</strong> est historisée par défaut : les autres sont
+affichées mais ne sont pas enregistrées dans l'historique.</p>
+<p>La commande <strong>Activité</strong> prend les valeurs suivantes : <code>tonte</code>, <code>attente</code>,
+<code>pause</code>, <code>retour</code>, <code>base</code>, <code>cartographie</code>, <code>erreur</code>, <code>inconnu</code>. Elle est faite
+pour les scénarios, où comparer un libellé traduit serait fragile.</p>
+<p><strong>Sécurité — Démarrer lance une machine à lames.</strong> Un scénario peut appeler
+<strong>Démarrer</strong> sans personne devant l'écran. Avant d'envoyer cette commande,
+vérifiez qu'il n'y a ni personne ni animal dans le jardin ; ajoutez par exemple
+une condition au scénario (présence, portail fermé, plage horaire où le jardin
+est vide). Le plugin ne connaît ni la position des personnes ni la météo : cette
+vérification vous revient.</p>
+<p><img alt="Onglet Commandes de la tondeuse avec la liste des commandes et leurs valeurs" src="../images/03-commandes.png" /></p>
+<h2 id="le-widget-du-tableau-de-bord">Le widget du tableau de bord</h2>
+<p>Une fois l'équipement créé et visible, il apparaît dans son objet parent sur le
+tableau de bord. Le widget affiche les commandes visibles de la tondeuse, chacune
+avec son nom et sa propre icône : les informations (état, activité, batterie,
+état de charge, firmware, dernière synchronisation) avec leur valeur, puis les
+cinq actions (Démarrer, Arrêter, Pause, Retour à la base et Rafraîchir) sous
+forme de boutons dont le nom est écrit à côté de l'icône. Les valeurs sont mises
+à jour à chaque rafraîchissement réussi.</p>
+<p><img alt="Widget Tondeuse du jardin sur le tableau de bord avec l'état, la batterie et les commandes" src="../images/04-widget.png" /></p>
+<h2 id="exemples-de-scenarios">Exemples de scénarios</h2>
+<p><strong>Ne pas tondre quand il pleut</strong></p>
+<blockquote>
+<p>Déclencheur : la veille météo annonce de la pluie dans l'heure.
+Action : commande <em>Pause</em> de la tondeuse, puis notification.</p>
+</blockquote>
+<p><strong>Tondre quand la batterie est suffisante</strong></p>
+<blockquote>
+<p>Déclencheur : chaque jour à 10 h.
+Condition : commande <em>Batterie</em> supérieure à 80, commande <em>Activité</em> égale à
+<code>base</code>, et aucune personne ni aucun animal dans le jardin.
+Action : commande <em>Démarrer</em>.</p>
+</blockquote>
+<p><strong>Prévenir quand la tondeuse est bloquée</strong></p>
+<blockquote>
+<p>Déclencheur : la commande <em>Activité</em> prend la valeur <code>erreur</code>.
+Action : notification avec le nom de l'équipement.</p>
+</blockquote>
+<h2 id="rafraichissement-et-reactivite">Rafraîchissement et réactivité</h2>
+<p>Le plugin interroge le service toutes les cinq minutes (tâche <code>cron5</code>) pour
+chaque équipement activé. Chaque appel au service a un délai maximal de 20
+secondes (10 secondes pour établir la connexion), pour ne pas bloquer le cron.</p>
+<p>Une action envoyée depuis Jeedom est transmise immédiatement, mais l'état
+affiché ne change qu'au rafraîchissement suivant, ou lorsque vous cliquez sur
+<em>Rafraîchir</em>. Pour un retour plus rapide, créez un scénario qui appelle
+<em>Rafraîchir</em> une minute après l'action.</p>
+<h2 id="ce-qui-est-enregistre-et-le-service-utilise">Ce qui est enregistré et le service utilisé</h2>
+<p><strong>Service en ligne.</strong> Le plugin envoie ses requêtes en HTTPS au service en
+ligne du constructeur, sur le port 13267. L'adresse dépend de la famille et de
+la zone choisies :</p>
+<ul>
+<li>MOVA : <code>https://&lt;zone&gt;.iot.mova-tech.com:13267</code> (par exemple
+  <code>https://eu.iot.mova-tech.com:13267</code> pour Europe) ;</li>
+<li>Dreame : <code>https://&lt;zone&gt;.iot.dreame.tech:13267</code>.</li>
+</ul>
+<p><code>&lt;zone&gt;</code> est <code>eu</code>, <code>us</code>, <code>sg</code> ou <code>cn</code>. Le certificat HTTPS est vérifié. Le
+plugin n'appelle aucun autre service et ne contacte pas la tondeuse directement
+sur le réseau local : il passe par les points d'entrée du service (connexion,
+liste des tondeuses, envoi des commandes, lecture des données).</p>
+<p><strong>Enregistré dans Jeedom.</strong> Pour le plugin :</p>
+<ul>
+<li><strong>Famille de tondeuse</strong>, <strong>Zone du compte</strong> et <strong>Identifiant</strong> : en clair ;</li>
+<li><strong>Mot de passe</strong>, jeton d'accès, jeton de rafraîchissement et empreinte des
+  réglages de connexion : <strong>chiffrés</strong> par Jeedom avant d'être écrits dans la
+  base ;</li>
+<li>date d'expiration du jeton : en clair.</li>
+</ul>
+<p>Pour chaque tondeuse (équipement) : le nom, l'objet parent, l'état actif et
+visible, la tondeuse choisie (<code>did</code>), les valeurs des commandes et l'historique
+de la commande <strong>Batterie</strong>. Le journal <code>mowconnect</code> conserve les messages du
+plugin ; le mot de passe et les jetons y sont remplacés par <code>***</code>.</p>
+<p>La session est renouvelée avant l'expiration du jeton (deux minutes de marge,
+au moins une minute). Si le service refuse le jeton (HTTP 401), le plugin
+renouvelle une fois, sinon se reconnecte avec le mot de passe, puis retente la
+requête une seule fois. Si tout est refusé, il efface la session.</p>
+<h2 id="limites-connues">Limites connues</h2>
+<ul>
+<li><strong>Mot de passe vidé.</strong> Si le champ <strong>Mot de passe</strong> est vidé, la session
+  gardée est effacée et le plugin ne peut plus rouvrir la session ni se
+  reconnecter : le rafraîchissement échoue avec « identifiants absents » jusqu'à
+  ce que le mot de passe soit saisi de nouveau. Si le service refuse la session
+  alors que le mot de passe est enregistré, le plugin renouvelle le jeton puis,
+  en dernier recours, se reconnecte avec le mot de passe.</li>
+<li><strong>Réglages modifiés.</strong> Changer la famille, la zone, l'identifiant ou le mot
+  de passe efface la session gardée : une nouvelle connexion complète est
+  demandée au rafraîchissement suivant.</li>
+<li><strong>Modèles de tondeuse.</strong> Toutes les commandes sont créées pour chaque
+  tondeuse ; le plugin ne sait pas quelles fonctions votre modèle accepte. Si le
+  service refuse une action, elle échoue avec le message du service. Le plugin
+  n'a pas été essayé avec une vraie tondeuse : aucun modèle n'est garanti.</li>
+<li><strong>Un compte par installation.</strong> Le plugin ne gère qu'un compte (famille,
+  zone, identifiant, mot de passe) par installation Jeedom ; plusieurs
+  tondeuses du même compte sont possibles.</li>
+</ul>
+<h2 id="depannage">Dépannage</h2>
+<p><strong>« Connexion refusée »</strong> — vérifiez l'identifiant, le mot de passe et la zone.
+Un mot de passe changé récemment dans l'application mobile explique la plupart
+des refus.</p>
+<p><strong>« identifiants absents »</strong> — le champ <strong>Mot de passe</strong> est vide et la session
+gardée a été effacée ou refusée : saisissez de nouveau le mot de passe, cliquez
+sur <strong>Tester la connexion</strong>, puis sur <strong>Sauvegarder</strong>.</p>
+<p><strong>« session refusée par le service (HTTP 401) »</strong> — le service a refusé le jeton
+et le renouvellement. Vérifiez que le <strong>Mot de passe</strong> est bien enregistré,
+cliquez sur <strong>Tester la connexion</strong> ; si le refus persiste, vérifiez le compte
+dans l'application mobile.</p>
+<p><strong>« Tondeuse hors ligne »</strong> — la tondeuse n'est pas joignable par le service du
+constructeur : vérifiez qu'elle est allumée et connectée au Wi-Fi.</p>
+<p><strong>Aucune tondeuse dans la liste</strong> — le compte utilisé n'est pas celui de
+l'application mobile, ou la tondeuse n'est pas appairée sur ce compte.</p>
+<p><strong>L'état ne bouge pas</strong> — l'équipement est peut-être désactivé (case
+<strong>Activer</strong> de l'équipement), ou la tâche <code>cron5</code> du plugin est arrêtée dans la
+configuration de Jeedom. La commande <strong>Dernière synchronisation</strong> indique la
+date du dernier rafraîchissement réussi.</p>
+<p>Les messages du plugin sont dans <strong>Analyse → Logs → mowconnect</strong>.</p>
+<h2 id="aide">Aide</h2>
+<p>Posez votre question sur le forum Jeedom : <a href="https://community.jeedom.com">https://community.jeedom.com</a>, avec
+l'étiquette <code>plugin-mowconnect</code> (lien direct :
+<a href="https://community.jeedom.com/tag/plugin-mowconnect">https://community.jeedom.com/tag/plugin-mowconnect</a>).</p>
+<p>Joignez le journal <strong>mowconnect</strong> (<strong>Analyse → Logs → mowconnect</strong>) et, si
+le problème vient de Jeedom lui-même, le journal <strong>http.error</strong>. N'envoyez ni
+mot de passe ni jeton : le plugin les masque dans ses messages, mais ne les
+recopiez pas dans votre message.</p>
+</main>
+</div>
+<footer class="pied">
+<div class="conteneur">
+<p class="independance">Plugins indépendants des fabricants et de Jeedom.</p>
+<p><a href="https://community.jeedom.com/" rel="noopener">Forum Jeedom</a></p>
+</div>
+</footer>
+</body>
+</html>

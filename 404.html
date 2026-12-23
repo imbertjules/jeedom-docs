@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Page introuvable — Documentation des plugins Jeedom</title>
+<link id="feuille" rel="stylesheet">
+<script>
+(function () {
+  var ids = ["electrolysepiscine", "solarcloudpv", "mowconnect"];
+  var parts = location.pathname.split("/").filter(Boolean);
+  var racine = null;
+  for (var i = 0; i < parts.length; i++) {
+    if (ids.indexOf(parts[i]) !== -1) {
+      var suite = parts.slice(i + 1);
+      var fin = suite.indexOf("changelog") !== -1 ? "changelog/" : "";
+      racine = "/" + parts.slice(0, i).join("/") + (i ? "/" : "");
+      location.replace("/" + parts.slice(0, i + 1).join("/") + "/fr_FR/" + fin);
+      return;
+    }
+  }
+  if (parts.length > 1) racine = "/" + parts.slice(0, parts.length - 1).join("/") + "/";
+  if (!racine) racine = "/";
+  document.getElementById("feuille").href = racine + "assets/style.css";
+  window.__racine = racine;
+})();
+</script>
+</head>
+<body>
+<header class="entete">
+<div class="conteneur entete-interieur">
+<span class="nom">Documentation des plugins Jeedom</span>
+</div>
+</header>
+<main class="conteneur page-simple">
+<div>
+<h1>Page introuvable</h1>
+<p>Cette page n'existe pas. Versions françaises des plugins :</p>
+<ul id="plugins"></ul>
+<p lang="en">This page does not exist. <a id="accueil" href="#">Documentation list</a></p>
+</div>
+</main>
+<footer class="pied">
+<div class="conteneur">
+<p class="independance">Plugins indépendants des fabricants et de Jeedom.</p>
+</div>
+</footer>
+<script>
+(function () {
+  var ids = ["electrolysepiscine", "solarcloudpv", "mowconnect"];
+  var noms = ["Électrolyseur piscine", "Onduleur solaire SolarCloud", "MowConnect"];
+  var racine = window.__racine || "/";
+  var accueil = document.getElementById("accueil");
+  if (accueil) accueil.href = racine;
+  var liste = document.getElementById("plugins");
+  if (liste) {
+    for (var j = 0; j < ids.length; j++) {
+      var li = document.createElement("li");
+      var a = document.createElement("a");
+      a.href = racine + ids[j] + "/fr_FR/";
+      a.textContent = noms[j] || ids[j];
+      li.appendChild(a);
+      liste.appendChild(li);
+    }
+  }
+})();
+</script>
+</body>
+</html>

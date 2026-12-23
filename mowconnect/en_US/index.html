@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MowConnect</title>
+<link rel="stylesheet" href="../../assets/style.css">
+</head>
+<body>
+<header class="entete">
+<div class="conteneur entete-interieur">
+<a class="retour" href="../../">← Back to list</a>
+<div class="identite">
+<img class="icone" src="../../assets/icones/mowconnect.png" alt="Icon of the MowConnect plugin" width="56" height="63">
+<span class="nom">MowConnect</span>
+</div>
+<nav class="actions" aria-label="Documentation">
+<a href="./">Documentation</a>
+<a href="changelog/">Changelog</a>
+<span class="langues"><span class="langue-active" aria-current="true">English</span><span class="sep">·</span><a href="../fr_FR/" hreflang="fr" lang="fr">Français</a></span>
+</nav>
+</div>
+</header>
+<div class="conteneur mise-en-page">
+<nav class="sommaire" aria-label="Contents"><p class="sommaire-titre">Contents</p><ul><li><a href="#what-the-plugin-gives-you">What the plugin gives you</a></li><li><a href="#requirements">Requirements</a></li><li><a href="#installation">Installation</a></li><li><a href="#account-setup">Account setup</a></li><li><a href="#adding-a-mower">Adding a mower</a></li><li><a href="#commands">Commands</a><ul><li><a href="#safety-start-starts-a-machine-with-blades">Safety: Start starts a machine with blades</a></li></ul></li><li><a href="#dashboard-widget">Dashboard widget</a></li><li><a href="#scenario-examples">Scenario examples</a><ul><li><a href="#do-not-mow-when-it-rains">Do not mow when it rains</a></li><li><a href="#mow-when-the-battery-is-high-enough">Mow when the battery is high enough</a></li><li><a href="#warn-when-the-mower-is-stuck">Warn when the mower is stuck</a></li></ul></li><li><a href="#refresh-and-responsiveness">Refresh and responsiveness</a></li><li><a href="#what-is-stored-and-which-service-is-used">What is stored and which service is used</a><ul><li><a href="#online-service">Online service</a></li><li><a href="#stored-in-jeedom">Stored in Jeedom</a></li></ul></li><li><a href="#known-limits">Known limits</a></li><li><a href="#troubleshooting">Troubleshooting</a></li><li><a href="#help">Help</a></li></ul></nav>
+<main>
+<h1 id="mowconnect">MowConnect</h1>
+<p>MowConnect connects your robot mower to Jeedom: you can see its state, battery
+and firmware on your dashboard, and start it, pause it or send it back to its
+dock from a scenario.</p>
+<p>The plugin talks to the account of the manufacturer's mobile app. It does not
+replace that app: you still need it for the first setup, the garden and the
+mowing settings.</p>
+<p>The plugin is independent from the manufacturer: it uses the account and the
+online service of the mobile app, with no affiliation to MOVA or Dreame.</p>
+<h2 id="what-the-plugin-gives-you">What the plugin gives you</h2>
+<ul>
+<li>The mower state in Jeedom: mowing, standby, paused, returning to dock,
+  charging, charge complete, charging paused, mapping, updating.</li>
+<li>The battery percentage, with history.</li>
+<li>The charging state and the firmware update state.</li>
+<li>Five commands: start, stop, pause, return to dock and refresh.</li>
+<li>An automatic refresh every five minutes, and on demand.</li>
+</ul>
+<h2 id="requirements">Requirements</h2>
+<ul>
+<li>Jeedom 4.2 or later.</li>
+<li>An account in the manufacturer's mobile app (MOVA or Dreame), with the mower
+  already paired to that account.</li>
+<li>An Internet connection from the Jeedom machine: the plugin queries the
+  manufacturer's online service; it does not talk to the mower directly on the
+  local network.</li>
+</ul>
+<h2 id="installation">Installation</h2>
+<ol>
+<li>Install the plugin from the Jeedom Market, then enable it.</li>
+<li>Open the plugin configuration page.</li>
+</ol>
+<h2 id="account-setup">Account setup</h2>
+<p>On the plugin configuration page:</p>
+<ol>
+<li>Choose the <strong>Mower family</strong> matching your mobile app: MOVA or Dreame.</li>
+<li>Choose the <strong>Account region</strong>: <strong>Europe</strong> by default, <strong>North America</strong>,
+   <strong>Asia</strong> or <strong>China</strong>. This is the zone shown in the mobile app settings.</li>
+<li>Enter the <strong>Username</strong> (login, e-mail address) and the <strong>Password</strong> of the
+   mobile app.</li>
+<li>Click <strong>Test the connection</strong>. The message gives the number of mowers found
+   on the account, for example « Connection successful — 1 mower(s) on the
+   account ».</li>
+</ol>
+<p><img alt="MowConnect configuration page with the connection success message after the test" src="../images/01-configuration-test.png" /></p>
+<p>Leave the <strong>Password</strong> field filled. Jeedom encrypts the password in the
+database: it is not stored in clear text. It is used to reopen the session when
+the service refuses the access token, or when the refresh token can no longer
+reconnect. If you clear this field, the stored session is erased and the plugin
+can no longer reconnect on its own: the refresh fails with « missing
+credentials » until you enter the password again. Leaving it stored does not
+expose it in the logs or in error messages: the plugin masks the password and
+the tokens before writing them.</p>
+<h2 id="adding-a-mower">Adding a mower</h2>
+<ol>
+<li>In the plugin, click <strong>Add</strong>.</li>
+<li>Give the equipment a name (<strong>Mower name</strong>), choose its <strong>Parent object</strong>.</li>
+<li>Click <strong>List mowers</strong>, then choose the mower in <strong>Mower of the account</strong>.</li>
+<li>Click <strong>Save</strong>, then <strong>Refresh</strong>: the current state is displayed.</li>
+</ol>
+<p>Repeat for each mower on the account.</p>
+<p><img alt="MowConnect mower list with the plugin icon" src="../images/02-liste-tondeuses.png" /></p>
+<h2 id="commands">Commands</h2>
+<div class="table-defile" tabindex="0"><table>
+<thead>
+<tr>
+<th>Command</th>
+<th>Type</th>
+<th>Use</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>State</td>
+<td>info</td>
+<td>Current state label</td>
+</tr>
+<tr>
+<td>Activity</td>
+<td>info</td>
+<td>Normalised form of the state, handy in scenarios</td>
+</tr>
+<tr>
+<td>Battery</td>
+<td>info</td>
+<td>Percentage, historised</td>
+</tr>
+<tr>
+<td>Charging state</td>
+<td>info</td>
+<td>Charging, not docked, charge complete…</td>
+</tr>
+<tr>
+<td>Firmware</td>
+<td>info</td>
+<td>Firmware update state</td>
+</tr>
+<tr>
+<td>Last synchronization</td>
+<td>info</td>
+<td>Date of the last successful refresh</td>
+</tr>
+<tr>
+<td>Start</td>
+<td>action</td>
+<td>Starts mowing</td>
+</tr>
+<tr>
+<td>Stop</td>
+<td>action</td>
+<td>Stops mowing</td>
+</tr>
+<tr>
+<td>Pause</td>
+<td>action</td>
+<td>Pauses the mower</td>
+</tr>
+<tr>
+<td>Return to dock</td>
+<td>action</td>
+<td>Sends the mower back to its charger</td>
+</tr>
+<tr>
+<td>Refresh</td>
+<td>action</td>
+<td>Reads the state immediately</td>
+</tr>
+</tbody>
+</table></div>
+<p>Only the <strong>Battery</strong> command is historised by default: the others are displayed
+but not stored in history.</p>
+<p>The <strong>Activity</strong> command takes the following values: <code>tonte</code>, <code>attente</code>,
+<code>pause</code>, <code>retour</code>, <code>base</code>, <code>cartographie</code>, <code>erreur</code>, <code>inconnu</code>. It is meant for
+scenarios, where comparing a translated label would be fragile.</p>
+<h3 id="safety-start-starts-a-machine-with-blades">Safety: Start starts a machine with blades</h3>
+<p>A scenario can call <strong>Start</strong> with nobody in front of the screen. Before sending
+this command, check that there is no person and no animal in the garden; for
+example add a condition to the scenario (presence, closed gate, time slot when
+the garden is empty). The plugin knows neither where people are nor the weather:
+this check is up to you.</p>
+<p><img alt="Mower Commands tab with the command list and their values" src="../images/03-commandes.png" /></p>
+<h2 id="dashboard-widget">Dashboard widget</h2>
+<p>Once the equipment is created and visible, it appears under its parent object on
+the dashboard. The widget shows the visible commands of the mower, each with its
+name and its own icon: the information commands (state, activity, battery,
+charging state, firmware, last synchronization) with their value, then the five
+actions (Start, Stop, Pause, Return to dock and Refresh) as buttons whose name is
+written next to the icon. Values are updated at each successful refresh.</p>
+<p><img alt="Tondeuse du jardin widget on the dashboard with state, battery and commands" src="../images/04-widget.png" /></p>
+<h2 id="scenario-examples">Scenario examples</h2>
+<h3 id="do-not-mow-when-it-rains">Do not mow when it rains</h3>
+<blockquote>
+<p>Trigger: the weather forecast announces rain within the hour.
+Action: <em>Pause</em> command of the mower, then a notification.</p>
+</blockquote>
+<h3 id="mow-when-the-battery-is-high-enough">Mow when the battery is high enough</h3>
+<blockquote>
+<p>Trigger: every day at 10:00.
+Condition: <em>Battery</em> command greater than 80, <em>Activity</em> command equal to
+<code>base</code>, and no person and no animal in the garden.
+Action: <em>Start</em> command.</p>
+</blockquote>
+<h3 id="warn-when-the-mower-is-stuck">Warn when the mower is stuck</h3>
+<blockquote>
+<p>Trigger: the <em>Activity</em> command takes the value <code>erreur</code>.
+Action: notification with the equipment name.</p>
+</blockquote>
+<h2 id="refresh-and-responsiveness">Refresh and responsiveness</h2>
+<p>The plugin queries the service every five minutes (task <code>cron5</code>) for each
+enabled equipment. Each call to the service has a maximum delay of 20 seconds
+(10 seconds to establish the connection), so that the cron is not blocked.</p>
+<p>An action sent from Jeedom is transmitted immediately, but the displayed state
+only changes on the next refresh, or when you click <em>Refresh</em>. For faster
+feedback, create a scenario that calls <em>Refresh</em> one minute after the action.</p>
+<h2 id="what-is-stored-and-which-service-is-used">What is stored and which service is used</h2>
+<h3 id="online-service">Online service</h3>
+<p>The plugin sends its requests over HTTPS to the manufacturer's online service,
+on port 13267. The address depends on the chosen family and zone:</p>
+<ul>
+<li>MOVA: <code>https://&lt;zone&gt;.iot.mova-tech.com:13267</code> (for example
+  <code>https://eu.iot.mova-tech.com:13267</code> for Europe);</li>
+<li>Dreame: <code>https://&lt;zone&gt;.iot.dreame.tech:13267</code>.</li>
+</ul>
+<p><code>&lt;zone&gt;</code> is <code>eu</code>, <code>us</code>, <code>sg</code> or <code>cn</code>. The HTTPS certificate is verified. The
+plugin calls no other service and does not contact the mower directly on the
+local network: it goes through the service endpoints (login, mower list, command
+sending, data reading).</p>
+<h3 id="stored-in-jeedom">Stored in Jeedom</h3>
+<p>For the plugin:</p>
+<ul>
+<li><strong>Mower family</strong>, <strong>Account region</strong> and <strong>Username</strong>: in clear text;</li>
+<li><strong>Password</strong>, access token, refresh token and connection-settings fingerprint:
+  encrypted by Jeedom before being written to the database;</li>
+<li>token expiry date: in clear text.</li>
+</ul>
+<p>For each mower (equipment): the name, parent object, active and visible state,
+the chosen mower (<code>did</code>), the command values and the history of the <strong>Battery</strong>
+command. The <code>mowconnect</code> log keeps the plugin messages; the password and tokens
+are replaced by <code>***</code> in them.</p>
+<p>The session is renewed before the token expires (two minutes of margin, at least
+one minute). If the service refuses the token (HTTP 401), the plugin renews once,
+otherwise reconnects with the password, then retries the request only once. If
+everything is refused, it clears the session.</p>
+<h2 id="known-limits">Known limits</h2>
+<ul>
+<li><em>Cleared password.</em> If the <strong>Password</strong> field is cleared, the stored session
+  is erased and the plugin can no longer reopen the session or reconnect: the
+  refresh fails with « missing credentials » until the password is entered
+  again. If the service refuses the session while the password is stored, the
+  plugin renews the token then, as a last resort, reconnects with the password.</li>
+<li><em>Changed settings.</em> Changing the family, zone, login or password erases the
+  stored session: a full new connection is requested on the next refresh.</li>
+<li><em>Mower models.</em> All commands are created for every mower; the plugin does not
+  know which functions your model accepts. If the service refuses an action, it
+  fails with the service message. The plugin has not been tried with a real
+  mower: no model is guaranteed.</li>
+<li><em>One account per installation.</em> The plugin handles only one account (family,
+  zone, login, password) per Jeedom installation; several mowers on the same
+  account are supported.</li>
+</ul>
+<h2 id="troubleshooting">Troubleshooting</h2>
+<p>« <strong>connection refused</strong> » — check the login, password and zone. A password
+changed recently in the mobile app explains most refusals.</p>
+<p>« <strong>missing credentials</strong> » — the <strong>Password</strong> field is empty and the stored
+session was erased or refused: enter the password again, click <strong>Test the
+connection</strong>, then <strong>Save</strong>.</p>
+<p>« <strong>session refused by the service</strong> (HTTP 401) » — the service refused the token
+and the renewal. Check that the <strong>Password</strong> is stored, click <strong>Test the
+connection</strong>; if the refusal persists, check the account in the mobile app.</p>
+<p>« <strong>mower offline</strong> » — the mower cannot be reached through the manufacturer's
+service: check that it is switched on and connected to Wi-Fi.</p>
+<p><em>No mower in the list.</em> The account used is not the one of the mobile app, or
+the mower is not paired to that account.</p>
+<p><em>The state does not move.</em> The equipment may be disabled (<strong>Enable</strong> checkbox
+of the equipment), or the plugin's <code>cron5</code> task is stopped in the Jeedom
+configuration. The <strong>Last synchronization</strong> command shows the date of the last
+successful refresh.</p>
+<p>Plugin messages are in Analysis → Logs → <code>mowconnect</code>.</p>
+<h2 id="help">Help</h2>
+<p>Ask your question on the Jeedom forum: <a href="https://community.jeedom.com">https://community.jeedom.com</a>, with the
+tag <code>plugin-mowconnect</code> (direct link:
+<a href="https://community.jeedom.com/tag/plugin-mowconnect">https://community.jeedom.com/tag/plugin-mowconnect</a>).</p>
+<p>Attach the <code>mowconnect</code> log (Analysis → Logs → <code>mowconnect</code>) and, if the problem
+comes from Jeedom itself, the <code>http.error</code> log. Do not send a password or a
+token: the plugin masks them in its messages, but do not copy them into your
+message.</p>
+</main>
+</div>
+<footer class="pied">
+<div class="conteneur">
+<p class="independance">Plugins independent of the manufacturers and of Jeedom.</p>
+<p><a href="https://community.jeedom.com/" rel="noopener">Jeedom forum</a></p>
+</div>
+</footer>
+</body>
+</html>

@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Onduleur solaire SolarCloud</title>
+<link rel="stylesheet" href="../../assets/style.css">
+</head>
+<body>
+<header class="entete">
+<div class="conteneur entete-interieur">
+<a class="retour" href="../../">← Retour à la liste</a>
+<div class="identite">
+<img class="icone" src="../../assets/icones/solarcloudpv.png" alt="Icône du plugin Onduleur solaire SolarCloud" width="56" height="63">
+<span class="nom">Onduleur solaire SolarCloud</span>
+</div>
+<nav class="actions" aria-label="Documentation">
+<a href="./">Documentation</a>
+<a href="changelog/">Changelog</a>
+<span class="langues"><span class="langue-active" aria-current="true">Français</span><span class="sep">·</span><a href="../en_US/" hreflang="en" lang="en">English</a></span>
+</nav>
+</div>
+</header>
+<div class="conteneur mise-en-page">
+<nav class="sommaire" aria-label="Sommaire"><p class="sommaire-titre">Sommaire</p><ul><li><a href="#ce-que-fait-le-plugin">Ce que fait le plugin</a></li><li><a href="#obtenir-la-cle-dapplication">Obtenir la clé d&#x27;application</a></li><li><a href="#installation">Installation</a></li><li><a href="#reglages-de-la-configuration">Réglages de la configuration</a></li><li><a href="#commandes-creees">Commandes créées</a></li><li><a href="#ce-qui-est-enregistre-dans-jeedom">Ce qui est enregistré dans Jeedom</a></li><li><a href="#captures">Captures</a></li><li><a href="#ce-quil-faut-savoir-avant-dacheter">Ce qu&#x27;il faut savoir avant d&#x27;acheter</a></li><li><a href="#depannage">Dépannage</a></li><li><a href="#aide">Aide</a></li><li><a href="#licence">Licence</a></li></ul></nav>
+<main>
+<h1 id="onduleur-solaire-solarcloud">Onduleur solaire SolarCloud</h1>
+<p>Plugin Jeedom de suivi d'une installation photovoltaïque dont les données sont
+exposées par l'API OpenAPI iSolarCloud du fabricant.</p>
+<p>Le plugin <strong>lit</strong> les mesures et les recopie dans Jeedom. Il n'envoie aucun ordre
+à l'onduleur : pas de réglage de puissance, pas d'arrêt, pas de modification de
+paramètre. C'est un choix assumé — un plugin de pilotage engagerait la garantie
+du matériel et exposerait l'utilisateur à une fausse manœuvre.</p>
+<p>Le plugin est indépendant du fabricant de l'onduleur. Aucun modèle d'appareil
+n'est cité comme testé ou garanti : le plugin s'appuie sur l'API iSolarCloud, pas
+sur un modèle précis.</p>
+<h2 id="ce-que-fait-le-plugin">Ce que fait le plugin</h2>
+<ul>
+<li>ouvre une session sur le service avec une clé d'application (fournie
+  gratuitement par le portail développeur du fabricant) et le compte qui voit
+  déjà les centrales dans le navigateur ;</li>
+<li>récupère la liste des centrales du compte et crée un équipement Jeedom par
+  centrale ;</li>
+<li>interroge les données temps réel toutes les 5 minutes et crée <strong>une commande
+  d'information par point de mesure</strong> renvoyé par le service, avec son libellé et
+  son unité. Les points numériques sont historisés ; les points texte ne le sont
+  pas ;</li>
+<li>recopie, si vous le décidez, les points choisis dans six commandes principales
+  (production instantanée, production du jour, production totale, état de charge
+  batterie, puissance réseau, consommation instantanée) ;</li>
+<li>affiche un widget de tableau de bord avec quatre de ces commandes (production
+  instantanée, production du jour, état de charge batterie, puissance réseau) et
+  l'état de la connexion ;</li>
+<li>tient à jour une commande d'état de connexion et journalise la dernière erreur
+  lisible.</li>
+</ul>
+<h2 id="obtenir-la-cle-dapplication">Obtenir la clé d'application</h2>
+<p>La clé d'application est gratuite. D'après la page « Quick start » du portail
+développeur, lue à l'adresse https://developer-api.isolarcloud.com :</p>
+<ol>
+<li>Créez un compte sur le portail développeur, puis envoyez la demande de
+   création de compte pour validation.</li>
+<li>Présentez une demande d'application : renseignez les informations sur
+   l'application et vos besoins d'utilisation de l'API.</li>
+<li>Une fois la demande approuvée, le portail génère une clé d'application
+   (AppKey) pour cette application. Cette clé donne accès aux API de base,
+   gratuites.</li>
+</ol>
+<p>Recopiez ensuite la clé dans le champ <strong>Clé d'application</strong> de la page
+<strong>Configuration</strong> du plugin. Les écrans de création de l'application ne sont
+visibles qu'avec un compte : suivez les indications affichées par le portail.</p>
+<h2 id="installation">Installation</h2>
+<ol>
+<li>Installez le plugin depuis le Market Jeedom, puis activez-le.</li>
+<li>Ouvrez <strong>Plugins → Énergie → Onduleur solaire SolarCloud</strong>, puis
+   <strong>Configuration</strong>.</li>
+<li>Renseignez la clé d'application, le compte et le mot de passe, puis cliquez
+   sur <strong>Tester la connexion</strong> : une phrase indique si le service a accepté le
+   compte et nomme les centrales visibles.</li>
+<li>Cliquez sur <strong>Récupérer les centrales</strong> : un équipement est créé par centrale
+   et le résultat indique combien de centrales ont été créées ou retrouvées.</li>
+<li>Ouvrez chaque équipement, cliquez sur <strong>Découvrir les commandes</strong> pour créer
+   les commandes de mesure, puis associez les six commandes principales dans les
+   listes de correspondance (ou utilisez <strong>Proposer les correspondances</strong>).
+   Cliquez sur <strong>Enregistrer</strong>, puis sur <strong>Actualiser</strong> : la tuile du tableau de
+   bord affiche les valeurs des commandes associées.</li>
+</ol>
+<h2 id="reglages-de-la-configuration">Réglages de la configuration</h2>
+<p>Les champs principaux sont dans les panneaux <strong>Compte du portail</strong> et
+<strong>Connexion</strong> de la page <strong>Configuration</strong>. Ceux qui suivent servent au dépannage
+et ne se changent que dans les cas indiqués.</p>
+<div class="table-defile" tabindex="0"><table>
+<thead>
+<tr>
+<th>Champ</th>
+<th>Valeur par défaut</th>
+<th>À quoi il sert et quand le changer</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Clé d'application</td>
+<td>vide</td>
+<td>clé obtenue sur le portail développeur ; à remplacer si vous créez une autre application</td>
+</tr>
+<tr>
+<td>Code système</td>
+<td><code>901</code></td>
+<td>à laisser à <code>901</code> sauf indication contraire du portail développeur</td>
+</tr>
+<tr>
+<td>Identifiant du compte</td>
+<td>vide</td>
+<td>compte qui voit les centrales dans le navigateur</td>
+</tr>
+<tr>
+<td>Mot de passe</td>
+<td>vide</td>
+<td>mot de passe de ce compte</td>
+</tr>
+<tr>
+<td>Langue des libellés</td>
+<td>Français (<code>fr_FR</code>) dans un Jeedom en français, anglais (<code>en_US</code>) sinon</td>
+<td>langue demandée au service pour les libellés et utilisée par le widget ; choix Français ou English</td>
+</tr>
+<tr>
+<td>Adresse du service</td>
+<td><code>https://gateway.isolarcloud.eu</code></td>
+<td>adresse de la passerelle iSolarCloud ; à changer seulement si le portail développeur indique une autre adresse régionale</td>
+</tr>
+<tr>
+<td>Délai maximum (s)</td>
+<td><code>15</code></td>
+<td>temps maximum, en secondes, d'une requête au service ; augmenter si le réseau est lent, <code>15</code> convient dans la plupart des cas</td>
+</tr>
+<tr>
+<td>Journal détaillé</td>
+<td>décoché (<code>0</code>)</td>
+<td>journalise chaque appel au service (chemin, durée, code HTTP) dans le journal du plugin ; à cocher pour dépanner, à décocher ensuite</td>
+</tr>
+<tr>
+<td>Point d'entrée des centrales</td>
+<td><code>/openapi/getPowerStationList</code></td>
+<td>chemin appelé pour la liste des centrales ; à ne modifier que si le service renomme ses points d'entrée</td>
+</tr>
+<tr>
+<td>Point d'entrée des mesures</td>
+<td><code>/openapi/getPsRealTimeData</code></td>
+<td>chemin appelé pour les mesures temps réel ; à ne modifier que si le service renomme ses points d'entrée</td>
+</tr>
+</tbody>
+</table></div>
+<p>Le délai de connexion au service est de 5 secondes ; le champ <strong>Délai maximum
+(s)</strong> fixe la durée totale maximale de la requête.</p>
+<h2 id="commandes-creees">Commandes créées</h2>
+<div class="table-defile" tabindex="0"><table>
+<thead>
+<tr>
+<th>Commande</th>
+<th>Type</th>
+<th>Rôle</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>point_&lt;identifiant&gt;</code></td>
+<td>info</td>
+<td>une par point de mesure renvoyé par le service ; historisée si la valeur est numérique, sans historique si la valeur est du texte</td>
+</tr>
+<tr>
+<td><code>main_power</code></td>
+<td>info</td>
+<td>production instantanée (point choisi par vous)</td>
+</tr>
+<tr>
+<td><code>main_energy_today</code></td>
+<td>info</td>
+<td>production du jour (point choisi par vous)</td>
+</tr>
+<tr>
+<td><code>main_energy_total</code></td>
+<td>info</td>
+<td>production totale (point choisi par vous)</td>
+</tr>
+<tr>
+<td><code>main_battery</code></td>
+<td>info</td>
+<td>état de charge de la batterie (point choisi par vous)</td>
+</tr>
+<tr>
+<td><code>main_grid</code></td>
+<td>info</td>
+<td>puissance échangée avec le réseau (point choisi par vous)</td>
+</tr>
+<tr>
+<td><code>main_consumption</code></td>
+<td>info</td>
+<td>consommation instantanée (point choisi par vous)</td>
+</tr>
+<tr>
+<td><code>status</code></td>
+<td>info</td>
+<td>état de la connexion, affiché sous le nom <strong>État de la connexion</strong></td>
+</tr>
+<tr>
+<td><code>refresh</code></td>
+<td>action</td>
+<td>actualisation immédiate de l'équipement, affichée sous le nom <strong>Actualiser</strong></td>
+</tr>
+</tbody>
+</table></div>
+<p>Les six commandes principales sont facultatives : elles ne recopient que le point
+que vous avez choisi pour chacune. Aucune liste de codes de mesure n'est codée en
+dur : les commandes sont créées à partir de ce que le service renvoie réellement.
+Si le fabricant ajoute un point de mesure, il apparaît à la synchronisation
+suivante.</p>
+<p>Le widget du tableau de bord affiche quatre commandes principales (production
+instantanée, production du jour, état de charge batterie, puissance réseau) et
+l'état de la connexion. La production totale et la consommation instantanée
+restent disponibles comme commandes de l'équipement.</p>
+<h2 id="ce-qui-est-enregistre-dans-jeedom">Ce qui est enregistré dans Jeedom</h2>
+<ul>
+<li>Le <strong>mot de passe</strong>, la <strong>clé d'application</strong>, le <strong>jeton de session</strong> et le
+  <strong>jeton de rafraîchissement</strong> sont chiffrés avant d'être enregistrés dans la
+  configuration du plugin.</li>
+<li>L'<strong>identifiant du compte</strong> et les autres réglages (code système, adresse du
+  service, langue, délai, journal détaillé, chemins des points d'entrée) sont
+  enregistrés en clair dans la configuration du plugin.</li>
+<li>Pour chaque centrale, le plugin enregistre en clair le nom, l'identifiant de
+  centrale, la capacité, le nom renvoyé par le service, les correspondances des
+  six commandes principales et la pièce de l'équipement.</li>
+<li>Le plugin enregistre la date (horodatage) de la dernière récupération des
+  centrales ; il n'enregistre pas de date de test de connexion.</li>
+<li>Les mesures sont enregistrées dans les commandes, avec leur date ; l'historique
+  est conservé pour les commandes numériques.</li>
+</ul>
+<p>Aucune donnée n'est envoyée à un autre service que celui du fabricant.</p>
+<h2 id="captures">Captures</h2>
+<p><img alt="Page Configuration du plugin" src="../images/01-configuration.png" /></p>
+<p><em>Page Configuration : clé, compte, adresse du service et réglages avancés.</em></p>
+<p><img alt="Liste des centrales créées comme équipements" src="../images/02-centrales.png" /></p>
+<p><em>Liste des centrales : un équipement par centrale du compte.</em></p>
+<p><img alt="Réglages d'une centrale et commandes principales" src="../images/03-commandes.png" /></p>
+<p><em>Équipement d'une centrale : réglages et commandes principales associées.</em></p>
+<p><img alt="Widget du tableau de bord" src="../images/04-widget.png" /></p>
+<p><em>Widget du tableau de bord : production instantanée, production du jour, état de charge batterie, puissance réseau et état de la connexion.</em></p>
+<h2 id="ce-quil-faut-savoir-avant-dacheter">Ce qu'il faut savoir avant d'acheter</h2>
+<ul>
+<li>Un compte sur le portail développeur du fabricant est nécessaire pour obtenir
+  une clé d'application. Il est gratuit ; le plugin ne peut pas fonctionner sans.</li>
+<li>Les noms des points d'entrée de l'API peuvent varier selon la version du
+  service. L'adresse du service et le délai d'attente sont réglables dans la
+  configuration ; le journal détaillé permet de voir les appels au service en cas
+  de difficulté.</li>
+<li>Le rafraîchissement est de 5 minutes, rythme de mise à jour annoncé par le
+  service. Inutile de descendre plus bas.</li>
+</ul>
+<h2 id="depannage">Dépannage</h2>
+<div class="table-defile" tabindex="0"><table>
+<thead>
+<tr>
+<th>Symptôme</th>
+<th>Cause probable</th>
+<th>Que faire</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Clé d'application absente : renseignez la clé fournie par le portail développeur.</code></td>
+<td>champ <strong>Clé d'application</strong> vide</td>
+<td>renseignez la clé obtenue sur le portail développeur</td>
+</tr>
+<tr>
+<td><code>Refus de l'API (…) : er_invalid_appkey</code> ou message parlant de la clé</td>
+<td>clé d'application fausse ou non active</td>
+<td>vérifiez la clé sur le portail développeur</td>
+</tr>
+<tr>
+<td><code>Identifiant ou mot de passe du compte absent.</code></td>
+<td>identifiant ou mot de passe vide</td>
+<td>renseignez les deux champs</td>
+</tr>
+<tr>
+<td><code>Refus de l'API (/openapi/login) : …</code></td>
+<td>identifiant ou mot de passe refusé</td>
+<td>testez le même compte dans le navigateur du fabricant</td>
+</tr>
+<tr>
+<td><code>Service injoignable (…) : …</code></td>
+<td>pas de réseau, adresse du service incorrecte ou délai trop court</td>
+<td>vérifiez l'adresse du service et la connexion Internet ; augmentez <strong>Délai maximum (s)</strong> si le réseau est lent</td>
+</tr>
+<tr>
+<td><code>Le service a répondu HTTP …</code></td>
+<td>le service du fabricant répond mal ou est momentanément indisponible</td>
+<td>réessayez plus tard ; cochez <strong>Journal détaillé</strong> pour voir le détail</td>
+</tr>
+<tr>
+<td><code>Réponse illisible (…) : ce n'est pas du JSON.</code></td>
+<td>l'adresse du service ne pointe pas vers le service iSolarCloud</td>
+<td>vérifiez l'adresse du service ; cochez <strong>Journal détaillé</strong></td>
+</tr>
+<tr>
+<td>Aucune centrale</td>
+<td>le compte ne voit aucune centrale</td>
+<td>ajoutez la centrale au compte, ou utilisez le compte propriétaire</td>
+</tr>
+<tr>
+<td><code>Aucun point de mesure dans la réponse du service.</code></td>
+<td>centrale sans passerelle en ligne</td>
+<td>vérifiez que la passerelle remonte dans l'application du fabricant</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="aide">Aide</h2>
+<p>Pour toute question ou difficulté, ouvrez un sujet sur le forum Jeedom
+https://community.jeedom.com avec l'étiquette <code>plugin-solarcloudpv</code>.</p>
+<p>Avant de demander de l'aide :</p>
+<ol>
+<li>cochez <strong>Journal détaillé</strong> dans la page <strong>Configuration</strong>, refaites l'action
+   en échec (par exemple <strong>Récupérer les centrales</strong>) et notez le message ;</li>
+<li>joignez au message le journal du plugin <code>solarcloudpv</code> (menu <strong>Analyse →
+   Logs</strong> de Jeedom) et le message de la commande <strong>État de la connexion</strong> ;</li>
+<li>indiquez la version du plugin (1.0.0) et le message exact du service.</li>
+</ol>
+<p>Ne joignez jamais votre mot de passe, votre clé d'application ni vos jetons de
+session.</p>
+<h2 id="licence">Licence</h2>
+<p>AGPL v3, comme le cœur Jeedom.</p>
+</main>
+</div>
+<footer class="pied">
+<div class="conteneur">
+<p class="independance">Plugins indépendants des fabricants et de Jeedom.</p>
+<p><a href="https://community.jeedom.com/" rel="noopener">Forum Jeedom</a></p>
+</div>
+</footer>
+</body>
+</html>

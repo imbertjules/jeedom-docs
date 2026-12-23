@@ -1,0 +1,385 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pool Electrolyser plugin</title>
+<link rel="stylesheet" href="../../assets/style.css">
+</head>
+<body>
+<header class="entete">
+<div class="conteneur entete-interieur">
+<a class="retour" href="../../">← Back to list</a>
+<div class="identite">
+<img class="icone" src="../../assets/icones/electrolysepiscine.png" alt="Icon of the Électrolyseur piscine plugin" width="56" height="63">
+<span class="nom">Électrolyseur piscine</span>
+</div>
+<nav class="actions" aria-label="Documentation">
+<a href="./">Documentation</a>
+<a href="changelog/">Changelog</a>
+<span class="langues"><span class="langue-active" aria-current="true">English</span><span class="sep">·</span><a href="../fr_FR/" hreflang="fr" lang="fr">Français</a></span>
+</nav>
+</div>
+</header>
+<div class="conteneur mise-en-page">
+<nav class="sommaire" aria-label="Contents"><p class="sommaire-titre">Contents</p><ul><li><a href="#what-the-plugin-reads">What the plugin reads</a></li><li><a href="#requirements">Requirements</a></li><li><a href="#installation">Installation</a></li><li><a href="#equipment-settings">Equipment settings</a></li><li><a href="#what-the-plugin-stores-and-who-it-talks-to">What the plugin stores and who it talks to</a></li><li><a href="#gateway-web-password">Gateway web password</a></li><li><a href="#refresh">Refresh</a></li><li><a href="#dashboard">Dashboard</a></li><li><a href="#commands">Commands</a></li><li><a href="#sending-a-command">Sending a command</a></li><li><a href="#troubleshooting">Troubleshooting</a></li><li><a href="#help">Help</a></li><li><a href="#changelog">Changelog</a></li></ul></nav>
+<main>
+<h1 id="pool-electrolyser-plugin">Pool Electrolyser plugin</h1>
+<p>This plugin brings salt-water pool electrolyser measurements and state into Jeedom, and sends
+commands to the device from a scenario.</p>
+<p>It does not talk to the electrolyser directly: it queries a <em>Tasmota gateway running the
+NeoPool module</em>, wired to the electrolyser through its RS485 bus. The gateway exposes all
+values over HTTP; the plugin reads them and stores them in the equipment commands.</p>
+<p>The plugin is independent of electrolyser manufacturers and of Tasmota. No device model is
+guaranteed: proper operation depends on the gateway firmware and on the electrolyser RS485
+bus.</p>
+<h2 id="what-the-plugin-reads">What the plugin reads</h2>
+<p>Each equipment gets the following commands. A "hidden" command is not shown on the dashboard
+by default; it remains available in the <strong>Commands</strong> tab and in scenarios.</p>
+<div class="table-defile" tabindex="0"><table>
+<thead>
+<tr>
+<th>Command</th>
+<th>Type</th>
+<th>Unit</th>
+<th>Content</th>
+<th>Default</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Electrolyser model</strong></td>
+<td>text info</td>
+<td>–</td>
+<td>model reported by the electrolyser</td>
+<td>hidden</td>
+</tr>
+<tr>
+<td><strong>Power board version</strong></td>
+<td>text info</td>
+<td>–</td>
+<td>version read from the power board</td>
+<td>hidden</td>
+</tr>
+<tr>
+<td><strong>Water temperature</strong></td>
+<td>numeric info</td>
+<td>°C</td>
+<td>electrolyser temperature probe</td>
+<td>shown, historized</td>
+</tr>
+<tr>
+<td><strong>pH</strong></td>
+<td>numeric info</td>
+<td>–</td>
+<td>pH value</td>
+<td>shown, historized</td>
+</tr>
+<tr>
+<td><strong>pH – lower threshold</strong></td>
+<td>numeric info</td>
+<td>–</td>
+<td>low pH threshold set in the electrolyser</td>
+<td>hidden</td>
+</tr>
+<tr>
+<td><strong>pH – upper threshold</strong></td>
+<td>numeric info</td>
+<td>–</td>
+<td>high pH threshold set in the electrolyser</td>
+<td>hidden</td>
+</tr>
+<tr>
+<td><strong>Redox</strong></td>
+<td>numeric info</td>
+<td>mV</td>
+<td>ORP value</td>
+<td>shown, historized</td>
+</tr>
+<tr>
+<td><strong>Redox setpoint</strong></td>
+<td>numeric info</td>
+<td>mV</td>
+<td>ORP setpoint of the electrolyser</td>
+<td>shown</td>
+</tr>
+<tr>
+<td><strong>Free chlorine</strong></td>
+<td>numeric info</td>
+<td>mg/l</td>
+<td>free chlorine value</td>
+<td>shown, historized</td>
+</tr>
+<tr>
+<td><strong>Chlorine setpoint</strong></td>
+<td>numeric info</td>
+<td>mg/l</td>
+<td>chlorine setpoint of the electrolyser</td>
+<td>hidden</td>
+</tr>
+<tr>
+<td><strong>Conductivity</strong></td>
+<td>numeric info</td>
+<td>µS/cm</td>
+<td>conductivity value</td>
+<td>hidden</td>
+</tr>
+<tr>
+<td><strong>Ionization</strong></td>
+<td>numeric info</td>
+<td>–</td>
+<td>ionization level when the device has it</td>
+<td>hidden</td>
+</tr>
+<tr>
+<td><strong>Hydrolysis</strong></td>
+<td>numeric info</td>
+<td>%</td>
+<td>current output</td>
+<td>shown, historized</td>
+</tr>
+<tr>
+<td><strong>Hydrolysis setpoint</strong></td>
+<td>numeric info</td>
+<td>%</td>
+<td>production setpoint</td>
+<td>shown</td>
+</tr>
+<tr>
+<td><strong>Hydrolysis – maximum</strong></td>
+<td>numeric info</td>
+<td>%</td>
+<td>configured maximum output</td>
+<td>hidden</td>
+</tr>
+<tr>
+<td><strong>Hydrolysis state</strong></td>
+<td>text info</td>
+<td>–</td>
+<td>state reported by the electrolyser (for example <code>Pol1</code>)</td>
+<td>shown, historized</td>
+</tr>
+<tr>
+<td><strong>Cover detected</strong></td>
+<td>binary info</td>
+<td>–</td>
+<td>1 when a cover is detected, 0 otherwise</td>
+<td>hidden</td>
+</tr>
+<tr>
+<td><strong>Boost</strong></td>
+<td>binary info</td>
+<td>–</td>
+<td>1 when boost is active, 0 otherwise</td>
+<td>hidden</td>
+</tr>
+<tr>
+<td><strong>Filtration state</strong></td>
+<td>numeric info</td>
+<td>–</td>
+<td>filtration state</td>
+<td>shown, historized</td>
+</tr>
+<tr>
+<td><strong>Filtration mode</strong></td>
+<td>numeric info</td>
+<td>–</td>
+<td>filtration mode</td>
+<td>hidden</td>
+</tr>
+<tr>
+<td><strong>Filtration speed</strong></td>
+<td>numeric info</td>
+<td>–</td>
+<td>filtration speed</td>
+<td>hidden</td>
+</tr>
+<tr>
+<td><strong>Light</strong></td>
+<td>binary info</td>
+<td>–</td>
+<td>light output state</td>
+<td>hidden</td>
+</tr>
+<tr>
+<td><strong>Gateway reachable</strong></td>
+<td>binary info</td>
+<td>–</td>
+<td>1 when the last read succeeded, 0 otherwise</td>
+<td>shown, historized</td>
+</tr>
+<tr>
+<td><strong>Last reading</strong></td>
+<td>text info</td>
+<td>–</td>
+<td>date and time of the last successful read</td>
+<td>hidden</td>
+</tr>
+<tr>
+<td><strong>Last command sent</strong></td>
+<td>text info</td>
+<td>–</td>
+<td>last command sent and beginning of the answer</td>
+<td>hidden</td>
+</tr>
+<tr>
+<td><strong>Refresh</strong></td>
+<td>action</td>
+<td>–</td>
+<td>forces an immediate read from the gateway</td>
+<td>shown</td>
+</tr>
+<tr>
+<td><strong>Send a command to the gateway</strong></td>
+<td>message action</td>
+<td>–</td>
+<td>sends the typed text to the gateway</td>
+<td>hidden</td>
+</tr>
+</tbody>
+</table></div>
+<p>Historized by default: temperature, pH, ORP, free chlorine, hydrolysis, hydrolysis state,
+filtration state and gateway availability.</p>
+<h2 id="requirements">Requirements</h2>
+<ol>
+<li>A salt-water electrolyser compatible with the NeoPool platform (RS485 bus, Modbus address 1).</li>
+<li>A gateway: an ESP8266 or ESP32 connected to the electrolyser RS485 bus through an RS485/TTL
+   interface, powered from the device connector, flashed with a Tasmota firmware built with the
+   NeoPool module. Wiring and firmware are described in the official Tasmota NeoPool
+   documentation.</li>
+<li>The gateway must be reachable over HTTP from Jeedom, on the same network.</li>
+</ol>
+<p>The plugin never writes to the electrolyser by itself: actions go through the
+<strong>Send a command to the gateway</strong> command, which forwards the Tasmota command you type.
+You stay in control of what is sent.</p>
+<h2 id="installation">Installation</h2>
+<ol>
+<li>Install and enable the plugin from the Market or the plugin manager.</li>
+<li>Create an equipment: <em>Plugins → Connected objects → Électrolyseur piscine → Add</em>.</li>
+<li>Fill in the <strong>Gateway address</strong> field (for example <code>192.168.1.50</code>), the timeout and the
+   refresh interval.</li>
+<li>Click <strong>Test the connection</strong>: the plugin displays the values it read. If the test fails,
+   check the address, the network, and whether the gateway response contains the NeoPool
+   module.</li>
+<li>Click <strong>Save</strong>: commands are created automatically.</li>
+</ol>
+<p><img alt="Equipment page with a successful connection test" src="../images/equipement-test-connexion.png" /></p>
+<h2 id="equipment-settings">Equipment settings</h2>
+<p>The settings are in the <strong>Equipment</strong> tab of the equipment page.</p>
+<ul>
+<li><strong>Equipment name</strong>: the name shown in Jeedom, for example <code>Électrolyseur</code>.</li>
+<li><strong>Parent object</strong>, <strong>Category</strong>, <strong>Enable</strong>, <strong>Visible</strong>, <strong>Description</strong>: usual Jeedom
+  equipment settings. A disabled equipment is no longer read automatically.</li>
+<li><strong>Gateway address</strong>: IP address or host name of the Tasmota gateway, for example
+  <code>192.168.1.50</code>. This field is required: when it is empty, saving is refused with the message
+  « The gateway address is required (e.g. 192.168.1.50) ».
+  Leading and trailing spaces are removed. When the address does not start with <code>http://</code> or
+  <code>https://</code>, the plugin adds <code>http://</code>; a trailing <code>/</code> is removed. There is no default
+  value.</li>
+<li><strong>Timeout (s)</strong>: maximum wait for an exchange with the gateway. Default value: <em>5</em>; an
+  empty value or 0 is replaced by 5 when saving. The form field is bounded from <em>1 to 30</em>
+  seconds. This timeout applies both to reading values and to sending a command.</li>
+<li><strong>Refresh every (minutes)</strong>: reading frequency, in minutes. Default value: <em>5</em>; an empty
+  value or 0 is replaced by 5 when saving. The form field is bounded from <em>1 to 1440</em>
+  minutes. Jeedom calls the plugin once a minute: a read starts when the number of minutes
+  since <strong>Last reading</strong> reaches this setting. If no read has succeeded yet, the read is done
+  at the next pass.</li>
+<li><strong>Test the connection</strong>: the button uses the address and timeout currently typed in the
+  page, with no need to save. On success it displays « Gateway reachable, readings retrieved »
+  and the list of received values, each with its command name and unit. On failure it
+  displays the error message in red.</li>
+</ul>
+<h2 id="what-the-plugin-stores-and-who-it-talks-to">What the plugin stores and who it talks to</h2>
+<p>The plugin stores in Jeedom:</p>
+<ul>
+<li>the equipment and its settings: gateway address, timeout and refresh interval;</li>
+<li>the 27 commands listed above, with their name, visibility, unit and historization;</li>
+<li>the values received from the gateway in the commands, and their history for historized
+  commands;</li>
+<li>its own log, <em>Analysis → Logs → electrolysepiscine</em>: a <code>debug</code> line for each successful
+  read, an <code>info</code> line for each command sent, a <code>warning</code> line for each failed read.</li>
+</ul>
+<p>The plugin only talks to the gateway whose address is set in the equipment, over HTTP GET, on
+two addresses of that gateway: <code>/cm?cmnd=Status%2010</code> to read values and
+<code>/cm?cmnd=&lt;commande&gt;</code> to send a command. It uses no account, no online service, no daemon and
+no dependency to install: nothing leaves the local network.</p>
+<p>When the gateway does not answer or answers badly, the <strong>Gateway reachable</strong> command goes
+to 0, a <code>warning</code> line is written in the log, and the other values keep their last known
+value.</p>
+<h2 id="gateway-web-password">Gateway web password</h2>
+<p>The plugin sends no credentials and has no password field: the request leaves without any
+authentication header. If the gateway asks for a web password, the read fails. The connection
+test then displays a red error message (for example « The gateway returned an error : … »
+or « Unreadable JSON response: the gateway did not return valid JSON »), and an automatic
+read sets <strong>Gateway reachable</strong> to 0 with a <code>warning</code> line in the log.</p>
+<p>To use the plugin with a protected gateway, disable the gateway web password in Tasmota, or
+restrict access to the gateway to the local network.</p>
+<h2 id="refresh">Refresh</h2>
+<p>Jeedom calls the plugin every minute; the plugin only re-reads values once the configured
+interval has elapsed (5 minutes by default). The <strong>Refresh</strong> command forces an immediate
+read; it can be used in a scenario and from the widget button.</p>
+<h2 id="dashboard">Dashboard</h2>
+<p>The equipment widget shows the four key measurements — temperature, pH, ORP and hydrolysis
+(with an output bar) —, the gateway status (<strong>Gateway reachable</strong> or
+<strong>Gateway unreachable</strong>) and the time of the last read. On the tile, a reachable gateway is shown in
+green and an unreachable gateway in red, in the light and the dark theme. The widget's
+<strong>Refresh</strong> button forces a read.</p>
+<p><img alt="Equipment widget on the dashboard" src="../images/widget-tableau-de-bord.png" /></p>
+<h2 id="commands">Commands</h2>
+<p>The <strong>Commands</strong> tab of the equipment lists all created commands, with their
+name, type, unit, visibility and historization. The <strong>Options</strong> column lets you tick
+<strong>Show</strong> or <strong>Historize</strong>, and change the name and unit.</p>
+<p><img alt="Equipment command list" src="../images/liste-commandes.png" /></p>
+<p>When the equipment is saved again, settings already made on an existing command are kept:
+name, visibility (<strong>Show</strong>), historization (<strong>Historize</strong>) and unit. Only type and
+subtype are realigned on the plugin definition. A deleted command is recreated on the next
+save with its original name, visibility, historization and unit.</p>
+<h2 id="sending-a-command">Sending a command</h2>
+<p>The message command <strong>Send a command to the gateway</strong> forwards its text to the gateway.
+Example scenario: send <code>NPFiltration 1</code> to start filtration manually. Speed is set by
+appending <code>1</code> to <code>3</code> (<code>NPFiltration 1 2</code>); the filtration mode is set separately with
+<code>NPFiltrationmode</code> (<code>0</code> manual, <code>1</code> automatic, <code>2</code> heating, <code>3</code> smart, <code>4</code> intelligent, <code>13</code>
+backwash).</p>
+<p><em>The command goes as-is to the device (only leading and trailing spaces are removed) and acts
+on water treatment</em>: check its text before sending it, especially in an automatic scenario.
+An empty command is refused, a command containing a line break is refused, and the length is
+limited to 200 characters. Available commands depend on the firmware and are listed in the
+Tasmota NeoPool documentation; the gateway answer is kept in the <strong>Last command sent</strong>
+command (truncated to 180 characters) and in the plugin log.</p>
+<p>By default, this command is hidden on the dashboard; it remains available in scenarios and in
+the <strong>Commands</strong> tab of the equipment.</p>
+<h2 id="troubleshooting">Troubleshooting</h2>
+<ul>
+<li><strong>Gateway unreachable</strong>: wrong address, gateway powered off, or a firewall blocking port 80.</li>
+<li>« The gateway responds, but no NeoPool module is present in the response »: the gateway
+  answers but its firmware was not built with the NeoPool module, or the RS485 bus is not
+  wired.</li>
+<li><em>The gateway asks for a web password</em>: the plugin sends no credentials. Disable the
+  gateway web password (see the previous section).</li>
+<li>« Unreadable JSON response: the gateway did not return valid JSON »: the gateway returned
+  something else than JSON; check the address (it must point to the Tasmota gateway) and the
+  gateway response in a browser.</li>
+<li><em>Frozen values</em>: the gateway polls the electrolyser over Modbus; check the A/B bus wiring
+  and the Modbus address (1). Also check the <strong>Refresh every (minutes)</strong> setting and
+  that the equipment is enabled.</li>
+<li>Logs are in <em>Analysis → Logs → electrolysepiscine</em>.</li>
+</ul>
+<h2 id="help">Help</h2>
+<p>For a question or a problem, open a topic on the Jeedom forum
+(<a href="https://community.jeedom.com">https://community.jeedom.com</a>) with the tag <code>plugin-electrolysepiscine</code>.</p>
+<p>Attach the <code>electrolysepiscine</code> log (<em>Analysis → Logs → electrolysepiscine</em>), and the <code>jeedom</code>
+log if the problem seems to come from Jeedom itself. Give the exact error message shown by
+<strong>Test the connection</strong>, the plugin version and what the gateway returns. Remove any personal
+address, password and key from the log before posting it.</p>
+<h2 id="changelog">Changelog</h2>
+<p>See the <a href="changelog/">changelog</a> page.</p>
+</main>
+</div>
+<footer class="pied">
+<div class="conteneur">
+<p class="independance">Plugins independent of the manufacturers and of Jeedom.</p>
+<p><a href="https://community.jeedom.com/" rel="noopener">Jeedom forum</a></p>
+</div>
+</footer>
+</body>
+</html>
