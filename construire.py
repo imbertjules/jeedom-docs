@@ -105,6 +105,14 @@ MOTIF_BALISE = re.compile(r"(<!--.*?-->|<![^>]*>|</?[a-zA-Z][^>]*>)", re.S)
 COURRIEL = re.compile(r"[A-Za-z0-9._%+\-]+@[A-Za-z0-9.\-]+\.[A-Za-z]{2,}")
 
 
+# Mesure d'audience (Matomo) et d'erreurs (Sentry) : fichiers servis par le site lui-même.
+MESURE = ("sentry-11.29.0.min.js", "mesure.js")
+
+
+def balises_mesure(rel: str) -> str:
+    return "\n".join(f'<script src="{rel}mesure/{nom}" defer></script>' for nom in MESURE)
+
+
 class ErreurConstruction(Exception):
     pass
 
@@ -554,6 +562,7 @@ def page_plugin(plugin, info, langue, autre, doc_html, titres, titre_h1, genre, 
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{esc(titre)}</title>
 <link rel="stylesheet" href="{rel}assets/style.css">
+{balises_mesure(rel)}
 </head>
 <body>
 {entete}
@@ -614,6 +623,7 @@ def page_accueil(donnees) -> str:
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Documentation des plugins Jeedom</title>
 <link rel="stylesheet" href="assets/style.css">
+{balises_mesure("")}
 </head>
 <body>
 <header class="entete">
@@ -790,6 +800,10 @@ def construire(sources: dict, cible: Path) -> dict:
     (cible / "assets" / "icones").mkdir(parents=True)
     (cible / "assets" / "style.css").write_text(STYLE.strip() + "\n", encoding="utf-8")
     (cible / ".nojekyll").write_text("", encoding="utf-8")
+    if cible.resolve() != RACINE:
+        (cible / "mesure").mkdir(parents=True, exist_ok=True)
+        for nom in MESURE:
+            shutil.copyfile(RACINE / "mesure" / nom, cible / "mesure" / nom)
 
     for plugin in PLUGINS:
         pid = plugin["id"]
